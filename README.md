@@ -52,7 +52,7 @@ courses/
 
 ## Course JSON format
 
-Course files use `schema_version: 2` and include course metadata, a reading, ordered lessons, and ordered pages within each lesson. Each page can contain vocabulary and any combination of the supported exercise types: `true_false`, `rearrange_words`, `vocabulary_choice` (with emoji/image choices), and `fill_blank`.
+Course files use `schema_version: 2` and include course metadata, a reading, ordered lessons, and ordered pages within each lesson. Each page can contain vocabulary and any combination of the supported exercise types: `true_false`, `rearrange_words`, `vocabulary_choice` (with emoji/image choices), `fill_blank`, `grammar_notes` (Markdown content), and `listen_choice` (an audio recording, answer options, and the correct option index). Any exercise can include an optional `audio` path to play its recording or prompt before the learner responds; `listen_choice` requires one.
 
 ```json
 {

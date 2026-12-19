@@ -360,7 +360,14 @@ def validate_course_package(course: dict[str, Any]) -> None:
         if not isinstance(pages, list) or not pages:
             raise ValueError("Course needs at least one lesson with a learning page.")
     seen_page_ids: set[str] = set()
-    supported_exercises = {"true_false", "rearrange_words", "vocabulary_choice", "fill_blank"}
+    supported_exercises = {
+        "true_false",
+        "rearrange_words",
+        "vocabulary_choice",
+        "fill_blank",
+        "grammar_notes",
+        "listen_choice",
+    }
     for page in pages:
         if not isinstance(page, dict) or not isinstance(page.get("title"), str) or not page["title"].strip():
             raise ValueError("Every page needs a title.")
@@ -386,6 +393,11 @@ def validate_course_package(course: dict[str, Any]) -> None:
             if not isinstance(exercise, dict) or exercise.get("type") not in supported_exercises:
                 raise ValueError(f"Unsupported exercise type on '{page['title']}'.")
             kind = exercise["type"]
+            if kind == "grammar_notes" and (
+                not isinstance(exercise.get("content"), str)
+                or not exercise["content"].strip()
+            ):
+                raise ValueError("Grammar notes need Markdown text.")
             if kind == "true_false" and (
                 not isinstance(exercise.get("statement"), str)
                 or not isinstance(exercise.get("answer"), bool)
@@ -409,6 +421,23 @@ def validate_course_package(course: dict[str, Any]) -> None:
                 for option in exercise["options"]
             ):
                 raise ValueError("Vocabulary choices need text labels.")
+            if kind == "listen_choice" and (
+                not isinstance(exercise.get("options"), list)
+                or len(exercise["options"]) < 2
+                or type(exercise.get("correct")) is not int
+                or not 0 <= exercise["correct"] < len(exercise["options"])
+            ):
+                raise ValueError("Listen-and-choose exercises need at least two options and a valid answer.")
+            if kind == "listen_choice" and not all(
+                isinstance(option, dict) and isinstance(option.get("text"), str)
+                and option["text"].strip()
+                for option in exercise["options"]
+            ):
+                raise ValueError("Listen-and-choose options need text labels.")
+            if kind == "listen_choice" and not (
+                isinstance(exercise.get("audio"), str) and exercise["audio"].strip()
+            ):
+                raise ValueError("Listen-and-choose exercises need a recording.")
             if kind == "fill_blank" and (
                 not isinstance(exercise.get("prompt"), str)
                 or not isinstance(exercise.get("answer"), str)
@@ -464,20 +493,21 @@ def save_course_package(
         (audio_dir / safe_name).write_bytes(content)
         uploaded_paths[filename] = f"audios/{safe_name}"
 
-    def update_uploaded_references(container: dict) -> None:
-        audio = container.get("audio")
-        if isinstance(audio, str):
-            for original_name, saved_path in uploaded_paths.items():
-                if audio == f"audios/{original_name}":
-                    container["audio"] = saved_path
-                    break
+    def update_uploaded_references(value: Any) -> None:
+        if isinstance(value, dict):
+            audio = value.get("audio")
+            if isinstance(audio, str):
+                for original_name, saved_path in uploaded_paths.items():
+                    if audio == f"audios/{original_name}":
+                        value["audio"] = saved_path
+                        break
+            for child in value.values():
+                update_uploaded_references(child)
+        elif isinstance(value, list):
+            for child in value:
+                update_uploaded_references(child)
 
-    update_uploaded_references(course.get("reading", {}))
-    for page in course.get("pages", []):
-        for item in page.get("vocabulary", []):
-            update_uploaded_references(item)
-        for exercise in page.get("exercises", []):
-            update_uploaded_references(exercise)
+    update_uploaded_references(course)
     if flag_upload:
         filename, content = flag_upload
         extension = Path(filename).suffix.lower()

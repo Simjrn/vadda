@@ -163,6 +163,55 @@ class StorageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reading section with non-empty paragraphs"):
             self.storage.validate_course_package(course)
 
+    def test_validate_grammar_notes_and_listen_choice_exercises(self):
+        course = json.loads(
+            (self.storage.ROOT / "courses" / "es-en" / "course.json").read_text(encoding="utf-8")
+        )
+        exercises = course["lessons"][0]["pages"][0]["exercises"]
+        exercises.extend(
+            [
+                {"type": "grammar_notes", "content": "**Ser** is used for identity."},
+                {
+                    "type": "listen_choice",
+                    "audio": "audios/question.wav",
+                    "prompt": "Choose the phrase you hear.",
+                    "options": [{"text": "Hola"}, {"text": "Adiós"}],
+                    "correct": 0,
+                },
+            ]
+        )
+        self.storage.validate_course_package(course)
+
+        exercises[-1]["audio"] = None
+        with self.assertRaisesRegex(ValueError, "need a recording"):
+            self.storage.validate_course_package(course)
+
+        exercises[-1]["audio"] = "audios/question.wav"
+        exercises[-2]["content"] = " "
+        with self.assertRaisesRegex(ValueError, "need Markdown text"):
+            self.storage.validate_course_package(course)
+
+    def test_uploaded_question_audio_is_rewritten_in_lesson_page(self):
+        course = json.loads(
+            (self.storage.ROOT / "courses" / "es-en" / "course.json").read_text(encoding="utf-8")
+        )
+        course["slug"] = "audio-question-test"
+        exercise = {
+            "type": "listen_choice",
+            "audio": "audios/question recording.wav",
+            "prompt": "Choose the phrase you hear.",
+            "options": [{"text": "Hola"}, {"text": "Adiós"}],
+            "correct": 0,
+        }
+        course["lessons"][0]["pages"][0]["exercises"].append(exercise)
+        directory = self.storage.save_course_package(
+            course, audio_uploads=[("question recording.wav", b"sample audio")]
+        )
+        saved = json.loads((directory / "course.json").read_text(encoding="utf-8"))
+        audio_path = saved["lessons"][0]["pages"][0]["exercises"][-1]["audio"]
+        self.assertEqual(audio_path, "audios/question-recording.wav")
+        self.assertTrue((directory / audio_path).is_file())
+
     def test_publish_course_package_commits_files_and_removes_stale_assets(self):
         course_dir = self.storage.COURSES_DIR / "persistent-course"
         course_dir.mkdir(parents=True)

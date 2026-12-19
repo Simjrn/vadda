@@ -212,11 +212,26 @@ def show_lesson() -> None:
                 render_exercise(slug, selected_lesson["id"], page_index, exercise_index, exercise)
 
 
-def render_exercise(slug: str, lesson_id: str, page_index: int, exercise_index: int, exercise: dict) -> None:
+def render_exercise(
+    slug: str,
+    lesson_id: str,
+    page_index: int,
+    exercise_index: int,
+    exercise: dict,
+) -> None:
     key = f"{slug}-{lesson_id}-{page_index}-{exercise_index}"
     kind = exercise["type"]
     st.divider()
     st.markdown(f"**Exercise {exercise_index + 1}**")
+    audio = exercise.get("audio")
+    if isinstance(audio, str):
+        audio_path = (storage.course_directory(slug) / audio).resolve()
+        course_dir = storage.course_directory(slug).resolve()
+        if audio_path.is_relative_to(course_dir) and audio_path.is_file():
+            play_audio(audio_path)
+    if kind == "grammar_notes":
+        st.markdown(exercise["content"])
+        return
     if kind == "true_false":
         st.write(exercise["statement"])
         answer = st.radio("True or false?", ["True", "False"], key=f"true-false-{key}")
@@ -235,6 +250,16 @@ def render_exercise(slug: str, lesson_id: str, page_index: int, exercise_index: 
             list(enumerate(options)),
             format_func=lambda option: f"{option[1].get('emoji', '🖼️')} {option[1]['text']}",
             key=f"vocabulary-choice-{key}",
+        )
+        is_correct = answer[0] == exercise["correct"]
+    elif kind == "listen_choice":
+        st.write(exercise.get("prompt", "Listen to the recording and choose what you hear."))
+        options = exercise["options"]
+        answer = st.radio(
+            "What did you hear?",
+            list(enumerate(options)),
+            format_func=lambda option: option[1]["text"],
+            key=f"listen-choice-{key}",
         )
         is_correct = answer[0] == exercise["correct"]
     else:
@@ -322,6 +347,8 @@ def new_page(title: str, course: dict) -> dict:
 
 
 def new_exercise(kind: str) -> dict:
+    if kind == "grammar_notes":
+        return {"type": kind, "content": ""}
     if kind == "true_false":
         return {"type": kind, "statement": "", "answer": True}
     if kind == "rearrange_words":
@@ -333,16 +360,31 @@ def new_exercise(kind: str) -> dict:
             "options": [{"text": "Option 1"}, {"text": "Option 2"}],
             "correct": 0,
         }
+    if kind == "listen_choice":
+        return {
+            "type": kind,
+            "prompt": "",
+            "options": [{"text": "Option 1"}, {"text": "Option 2"}],
+            "correct": 0,
+        }
     return {"type": "fill_blank", "prompt": "", "answer": ""}
 
 
-def edit_exercise(exercise: dict, key: str) -> None:
+def edit_exercise(
+    exercise: dict,
+    key: str,
+    audio_uploads: dict[str, tuple[str, bytes]],
+) -> None:
     exercise_names = {
+        "grammar_notes": "Grammar notes",
         "true_false": "True or false",
         "rearrange_words": "Put words in order",
         "vocabulary_choice": "Choose an answer",
         "fill_blank": "Fill in the blank",
+        "listen_choice": "Listen and choose what you hear",
     }
+    if exercise.get("type") not in exercise_names:
+        exercise["type"] = "fill_blank"
     exercise["type"] = st.selectbox(
         "Exercise type",
         list(exercise_names),
@@ -350,7 +392,14 @@ def edit_exercise(exercise: dict, key: str) -> None:
         index=list(exercise_names).index(exercise.get("type", "fill_blank")),
         key=f"{key}-type",
     )
-    if exercise["type"] == "true_false":
+    if exercise["type"] == "grammar_notes":
+        exercise["content"] = st.text_area(
+            "Grammar notes (Markdown supported)",
+            value=exercise.get("content", ""),
+            height=220,
+            key=f"{key}-content",
+        )
+    elif exercise["type"] == "true_false":
         exercise["statement"] = st.text_input(
             "Question or statement",
             value=exercise.get("statement", ""),
@@ -381,9 +430,9 @@ def edit_exercise(exercise: dict, key: str) -> None:
         )
         exercise["words"] = [line.strip() for line in words.splitlines() if line.strip()]
         exercise["answer"] = [line.strip() for line in answer.splitlines() if line.strip()]
-    elif exercise["type"] == "vocabulary_choice":
+    elif exercise["type"] in {"vocabulary_choice", "listen_choice"}:
         exercise["prompt"] = st.text_input(
-            "Question",
+            "Question or instruction",
             value=exercise.get("prompt", ""),
             key=f"{key}-prompt",
         )
@@ -426,19 +475,36 @@ def edit_exercise(exercise: dict, key: str) -> None:
             value=exercise.get("answer", ""),
             key=f"{key}-answer",
         )
-    has_explanation = st.checkbox(
-        "Add an explanation for the answer",
-        value=bool(exercise.get("explanation")),
-        key=f"{key}-has-explanation",
+    audio_label = (
+        "Recording (required)"
+        if exercise["type"] == "listen_choice"
+        else "Audio (optional)"
+        if exercise["type"] == "grammar_notes"
+        else "Question audio (optional)"
     )
-    if has_explanation:
-        exercise["explanation"] = st.text_area(
-            "Explanation shown after checking",
-            value=exercise.get("explanation", ""),
-            key=f"{key}-explanation",
+    audio_file = st.file_uploader(
+        audio_label,
+        type=["mp3", "wav", "ogg", "m4a", "aac", "flac"],
+        key=f"{key}-audio",
+    )
+    if audio_file is not None:
+        audio_name = f"{key.replace('-', '_')}-{Path(audio_file.name).name}"
+        exercise["audio"] = f"audios/{audio_name}"
+        audio_uploads[exercise["audio"]] = (audio_name, audio_file.getvalue())
+    if exercise["type"] != "grammar_notes":
+        has_explanation = st.checkbox(
+            "Add an explanation for the answer",
+            value=bool(exercise.get("explanation")),
+            key=f"{key}-has-explanation",
         )
-    else:
-        exercise.pop("explanation", None)
+        if has_explanation:
+            exercise["explanation"] = st.text_area(
+                "Explanation shown after checking",
+                value=exercise.get("explanation", ""),
+                key=f"{key}-explanation",
+            )
+        else:
+            exercise.pop("explanation", None)
 
 
 def show_editor_route() -> None:
@@ -670,19 +736,24 @@ def show_editor_route() -> None:
                     st.rerun()
 
             st.markdown("#### Exercises")
+            upload_state_key = f"{state_key}-question-audio"
+            question_audio_uploads = st.session_state.setdefault(upload_state_key, {})
             for exercise_index, exercise in enumerate(selected_page.setdefault("exercises", [])):
                 with st.expander(f"Exercise {exercise_index + 1}"):
                     edit_exercise(
                         exercise,
                         f"{editor_id}-{page_id}-exercise-{exercise_index}",
+                        question_audio_uploads,
                     )
             exercise_columns = st.columns([2, 1, 3])
             with exercise_columns[0]:
                 exercise_names = {
+                    "grammar_notes": "Grammar notes",
                     "true_false": "True or false",
                     "rearrange_words": "Put words in order",
                     "vocabulary_choice": "Choose an answer",
                     "fill_blank": "Fill in the blank",
+                    "listen_choice": "Listen and choose what you hear",
                 }
                 exercise_type = st.selectbox(
                     "Add an exercise",
@@ -710,7 +781,10 @@ def show_editor_route() -> None:
             ):
                 try:
                     flag_upload = (flag_file.name, flag_file.getvalue()) if flag_file else None
-                    uploads = [(file.name, file.getvalue()) for file in audio_files or []]
+                    uploads = [
+                        *((file.name, file.getvalue()) for file in audio_files or []),
+                        *question_audio_uploads.values(),
+                    ]
                     saved_directory = storage.save_course_package(
                         course, audio_uploads=uploads, flag_upload=flag_upload
                     )
