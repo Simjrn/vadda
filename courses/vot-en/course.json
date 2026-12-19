@@ -106,6 +106,24 @@
               "translation": "See you later",
               "example": "",
               "emoji": ""
+            },
+            {
+              "word": "Ja",
+              "translation": "And",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Siä",
+              "translation": "You",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Kui",
+              "translation": "How",
+              "example": "",
+              "emoji": ""
             }
           ],
           "exercises": []
@@ -230,7 +248,7 @@
         },
         {
           "id": "page-5",
-          "title": "Page 5",
+          "title": "Choose one",
           "vocabulary": [],
           "exercises": [
             {
@@ -312,6 +330,43 @@
                 }
               ],
               "correct": 0
+            }
+          ]
+        },
+        {
+          "id": "page-6",
+          "title": "Reshuffle sentences",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "rearrange_words",
+              "prompt": "Reoder:",
+              "words": [
+                "meeb",
+                "kui"
+              ],
+              "answer": [
+                "kui",
+                "meeb"
+              ]
+            },
+            {
+              "type": "rearrange_words",
+              "prompt": "Reorder",
+              "words": [
+                "üvässi",
+                "meeb",
+                "passibad",
+                "siä",
+                "ja"
+              ],
+              "answer": [
+                "meeb",
+                "üvässi",
+                "passibad",
+                "ja",
+                "siä"
+              ]
             }
           ]
         }
