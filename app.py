@@ -188,31 +188,31 @@ def show_lesson() -> None:
         st.info("This course has no vocabulary pages yet.")
         return
     page_titles = [page["title"] for page in pages]
-    page_title = st.selectbox("Course page", page_titles, key=f"course-page-{slug}")
-    page_index = page_titles.index(page_title)
-    page = pages[page_index]
-    st.progress((page_index + 1) / len(pages), text=f"Page {page_index + 1} of {len(pages)}")
-    st.header(page["title"])
-    vocabulary = page.get("vocabulary", [])
-    if vocabulary:
-        st.subheader("Vocabulary")
-        for item_index, item in enumerate(vocabulary):
-            with st.container(border=True):
-                left, right = st.columns([3, 1])
-                with left:
-                    st.markdown(f"**{item.get('emoji', '📖')} {item['word']}**")
-                    st.write(item["translation"])
-                    if item.get("example"):
-                        st.caption(item["example"])
-                with right:
-                    audio = item.get("audio")
-                    if isinstance(audio, str):
-                        audio_path = (storage.course_directory(slug) / audio).resolve()
-                        course_dir = storage.course_directory(slug).resolve()
-                        if audio_path.is_relative_to(course_dir) and audio_path.is_file():
-                            play_audio(audio_path)
-    for exercise_index, exercise in enumerate(page.get("exercises", [])):
-        render_exercise(slug, page_index, exercise_index, exercise)
+    page_tabs = st.tabs(page_titles, key=f"course-pages-{slug}")
+    for page_index, (page, page_tab) in enumerate(zip(pages, page_tabs)):
+        with page_tab:
+            st.progress((page_index + 1) / len(pages), text=f"Page {page_index + 1} of {len(pages)}")
+            st.header(page["title"])
+            vocabulary = page.get("vocabulary", [])
+            if vocabulary:
+                st.subheader("Vocabulary")
+                for item_index, item in enumerate(vocabulary):
+                    with st.container(border=True):
+                        left, right = st.columns([3, 1])
+                        with left:
+                            st.markdown(f"**{item.get('emoji', '📖')} {item['word']}**")
+                            st.write(item["translation"])
+                            if item.get("example"):
+                                st.caption(item["example"])
+                        with right:
+                            audio = item.get("audio")
+                            if isinstance(audio, str):
+                                audio_path = (storage.course_directory(slug) / audio).resolve()
+                                course_dir = storage.course_directory(slug).resolve()
+                                if audio_path.is_relative_to(course_dir) and audio_path.is_file():
+                                    play_audio(audio_path)
+            for exercise_index, exercise in enumerate(page.get("exercises", [])):
+                render_exercise(slug, page_index, exercise_index, exercise)
 
 
 def render_exercise(slug: str, page_index: int, exercise_index: int, exercise: dict) -> None:
@@ -303,45 +303,49 @@ def show_editor_route() -> None:
     st.caption("This authoring URL is protected by the shared editor passcode.")
     st.info("Edit the JSON directly. Link narration with `reading.audio: \"audios/clip.mp3\"`; upload that clip below.")
     courses = storage.list_courses(user_id=0)
-    labels = {"Create a new course": None}
-    labels.update({f"{course['title']} · {course['slug']}": course["slug"] for course in courses})
-    selected = st.selectbox("Course package", list(labels), key="package-selection")
-    slug = labels[selected]
-    original = storage.load_course(slug) if slug else empty_course()
-    initial_json = json.dumps(original, ensure_ascii=False, indent=2)
+    package_labels = ["Create a new course"] + [
+        f"{course['title']} · {course['slug']}" for course in courses
+    ]
+    package_slugs = [None] + [course["slug"] for course in courses]
+    package_tabs = st.tabs(package_labels, key="course-package-tabs")
 
-    with st.form("package_editor"):
-        course_json = st.text_area(
-            "Course JSON",
-            value=initial_json,
-            height=560,
-            help="Edit the complete structured course. See README.md for the schema and exercise types.",
-            key=f"course-json-{slug or 'new'}",
-        )
-        audio_files = st.file_uploader(
-            "Upload audio clips referenced by the JSON (MP3, WAV, OGG, M4A, AAC, FLAC)",
-            type=["mp3", "wav", "ogg", "m4a", "aac", "flac"],
-            accept_multiple_files=True,
-            key=f"course-audio-{slug or 'new'}",
-        )
-        flag_file = st.file_uploader(
-            "Course flag image (PNG, JPG, WEBP)",
-            type=["png", "jpg", "jpeg", "webp"],
-            key=f"course-flag-{slug or 'new'}",
-        )
-        save = st.form_submit_button("Save built-in course", type="primary", width="stretch")
+    for slug, package_tab in zip(package_slugs, package_tabs):
+        with package_tab:
+            original = storage.load_course(slug) if slug else empty_course()
+            initial_json = json.dumps(original, ensure_ascii=False, indent=2)
 
-    if save:
-        try:
-            course = json.loads(course_json)
-            flag_upload = (flag_file.name, flag_file.getvalue()) if flag_file else None
-            uploads = [(file.name, file.getvalue()) for file in audio_files or []]
-            saved_directory = storage.save_course_package(
-                course, audio_uploads=uploads, flag_upload=flag_upload
-            )
-            st.success(f"Saved built-in course package: {saved_directory.name}/course.json")
-        except (json.JSONDecodeError, OSError, ValueError) as error:
-            st.error(f"Could not save course: {error}")
+            with st.form(f"package_editor-{slug or 'new'}"):
+                course_json = st.text_area(
+                    "Course JSON",
+                    value=initial_json,
+                    height=560,
+                    help="Edit the complete structured course. See README.md for the schema and exercise types.",
+                    key=f"course-json-{slug or 'new'}",
+                )
+                audio_files = st.file_uploader(
+                    "Upload audio clips referenced by the JSON (MP3, WAV, OGG, M4A, AAC, FLAC)",
+                    type=["mp3", "wav", "ogg", "m4a", "aac", "flac"],
+                    accept_multiple_files=True,
+                    key=f"course-audio-{slug or 'new'}",
+                )
+                flag_file = st.file_uploader(
+                    "Course flag image (PNG, JPG, WEBP)",
+                    type=["png", "jpg", "jpeg", "webp"],
+                    key=f"course-flag-{slug or 'new'}",
+                )
+                save = st.form_submit_button("Save built-in course", type="primary", width="stretch")
+
+            if save:
+                try:
+                    course = json.loads(course_json)
+                    flag_upload = (flag_file.name, flag_file.getvalue()) if flag_file else None
+                    uploads = [(file.name, file.getvalue()) for file in audio_files or []]
+                    saved_directory = storage.save_course_package(
+                        course, audio_uploads=uploads, flag_upload=flag_upload
+                    )
+                    st.success(f"Saved built-in course package: {saved_directory.name}/course.json")
+                except (json.JSONDecodeError, OSError, ValueError) as error:
+                    st.error(f"Could not save course: {error}")
 
 
 def show_home() -> None:
