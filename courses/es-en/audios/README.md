@@ -1,0 +1,1 @@
+The included `reading.wav` is a synthesized Spanish narration for the example reading. Replace it with a recorded clip if desired. Set `reading.audio` in `course.json` to a relative path such as `audios/reading.mp3`. The player accepts MP3, WAV, OGG, M4A, AAC, and FLAC.

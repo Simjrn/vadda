@@ -116,8 +116,82 @@ class StorageTests(unittest.TestCase):
             units=[{"title": "One", "items": [{"word": "Tere", "translation": "Hello"}]}],
             is_public=False,
         )
-        self.assertEqual(len(self.storage.list_courses(owner)), 1)
-        self.assertEqual(self.storage.list_courses(visitor), [])
+        self.assertEqual(len(self.storage.list_owned_courses(owner)), 1)
+        self.assertEqual(self.storage.list_owned_courses(visitor), [])
+
+    def test_builtin_course_schema_and_audio_paths(self):
+        course = json.loads(
+            (self.storage.ROOT / "courses" / "es-en" / "course.json").read_text(encoding="utf-8")
+        )
+        self.storage.validate_course_package(course)
+        self.assertEqual(course["slug"], "es-en")
+        self.assertEqual(
+            {exercise["type"] for page in course["pages"] for exercise in page["exercises"]},
+            {"true_false", "rearrange_words", "vocabulary_choice", "fill_blank"},
+        )
+        self.assertTrue(
+            (self.storage.ROOT / "courses" / course["slug"] / course["reading"]["audio"]).is_file()
+        )
+        with patch.object(self.storage, "COURSES_DIR", self.storage.ROOT / "courses"):
+            self.assertEqual(
+                [item["slug"] for item in self.storage.list_courses(user_id=0)],
+                ["es-en"],
+            )
+
+    def test_course_editor_allowlist_is_not_part_of_learner_accounts(self):
+        with patch.dict(os.environ, {"VADDA_EDITOR_USERS": "course-author,SECOND-EDITOR"}):
+            self.assertTrue(self.storage.is_course_editor("course-author"))
+            self.assertTrue(self.storage.is_course_editor("second-editor"))
+            self.assertFalse(self.storage.is_course_editor("learner-1"))
+        with patch.dict(os.environ, {"VADDA_EDITOR_USERS": ""}):
+            self.assertFalse(self.storage.is_course_editor("course-author"))
+
+    def test_save_course_package_rewrites_uploaded_audio_reference(self):
+        course = {
+            "schema_version": 2,
+            "slug": "sample-course",
+            "title": "Sample",
+            "source_language": "English",
+            "target_language": "Spanish",
+            "description": "",
+            "reading": {
+                "title": "Read",
+                "audio": "audios/my reading.wav",
+                "paragraphs": ["Hola."],
+            },
+            "pages": [
+                {
+                    "id": "page-one",
+                    "title": "Page one",
+                    "vocabulary": [{"word": "Hola", "translation": "Hello"}],
+                    "exercises": [],
+                }
+            ],
+        }
+        directory = self.storage.save_course_package(
+            course, audio_uploads=[("my reading.wav", b"sample audio")]
+        )
+        saved = json.loads((directory / "course.json").read_text(encoding="utf-8"))
+        audio_path = saved["reading"]["audio"]
+        self.assertEqual(audio_path, "audios/my-reading.wav")
+        self.assertTrue((directory / audio_path).is_file())
+
+    def test_reject_course_assets_that_escape_package(self):
+        course = {
+            "schema_version": 2,
+            "slug": "sample-course",
+            "title": "Sample",
+            "source_language": "English",
+            "target_language": "Spanish",
+            "reading": {
+                "title": "Read",
+                "audio": "../private.mp3",
+                "paragraphs": ["Hola."],
+            },
+            "pages": [{"id": "page-one", "title": "Page one", "vocabulary": [], "exercises": []}],
+        }
+        with self.assertRaisesRegex(ValueError, "Invalid course media path"):
+            self.storage.validate_course_package(course)
 
 
 if __name__ == "__main__":

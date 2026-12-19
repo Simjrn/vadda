@@ -1,0 +1,236 @@
+{
+  "schema_version": 2,
+  "slug": "es-en",
+  "title": "Spanish for English Speakers",
+  "source_language": "English",
+  "target_language": "Spanish",
+  "description": "A first course in greetings, introductions, and ordering at a café.",
+  "flag_emoji": "🇪🇸",
+  "flag": null,
+  "reading": {
+    "title": "Listen and read · En la cafetería",
+    "audio": "audios/reading.wav",
+    "paragraphs": [
+      "Hola, me llamo Ana. Soy de Madrid y hoy estoy en una cafetería pequeña.",
+      "Quiero un café con leche y un vaso de agua, por favor. El camarero sonríe y dice: «¡Claro!»",
+      "Al final, Ana paga la cuenta y dice: «Muchas gracias. ¡Hasta luego!»"
+    ]
+  },
+  "pages": [
+    {
+      "id": "saludos",
+      "title": "Page 1 · Greetings",
+      "vocabulary": [
+        {
+          "word": "Hola",
+          "translation": "Hello",
+          "example": "Hola, me llamo Ana.",
+          "emoji": "👋"
+        },
+        {
+          "word": "Buenos días",
+          "translation": "Good morning",
+          "example": "Buenos días, señor.",
+          "emoji": "🌅"
+        },
+        {
+          "word": "Hasta luego",
+          "translation": "See you later",
+          "example": "Gracias y hasta luego.",
+          "emoji": "👋"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "true_false",
+          "statement": "«Buenos días» means “Good morning.”",
+          "answer": true,
+          "explanation": "Use buenos días as a daytime greeting."
+        },
+        {
+          "type": "rearrange_words",
+          "prompt": "Put the words in order to say “My name is Ana.”",
+          "words": [
+            "Ana",
+            "llamo",
+            "me"
+          ],
+          "answer": [
+            "me",
+            "llamo",
+            "Ana"
+          ]
+        },
+        {
+          "type": "vocabulary_choice",
+          "prompt": "Which greeting would you use in the morning?",
+          "options": [
+            {
+              "emoji": "🌅",
+              "text": "Buenos días"
+            },
+            {
+              "emoji": "🌙",
+              "text": "Buenas noches"
+            },
+            {
+              "emoji": "👋",
+              "text": "Hasta luego"
+            }
+          ],
+          "correct": 0
+        },
+        {
+          "type": "fill_blank",
+          "prompt": "Complete the greeting: «______ días»",
+          "answer": "Buenos",
+          "explanation": "The full phrase is «Buenos días»."
+        }
+      ]
+    },
+    {
+      "id": "en-la-cafeteria",
+      "title": "Page 2 · At the café",
+      "vocabulary": [
+        {
+          "word": "Un café con leche",
+          "translation": "A coffee with milk",
+          "example": "Quiero un café con leche, por favor.",
+          "emoji": "☕"
+        },
+        {
+          "word": "Un vaso de agua",
+          "translation": "A glass of water",
+          "example": "Y un vaso de agua, por favor.",
+          "emoji": "🥛"
+        },
+        {
+          "word": "La cuenta",
+          "translation": "The bill",
+          "example": "La cuenta, por favor.",
+          "emoji": "🧾"
+        },
+        {
+          "word": "Por favor",
+          "translation": "Please",
+          "example": "Un café, por favor.",
+          "emoji": "🙏"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "true_false",
+          "statement": "«La cuenta» is what you ask for when you are ready to pay.",
+          "answer": true
+        },
+        {
+          "type": "rearrange_words",
+          "prompt": "Put the words in order to politely ask for coffee.",
+          "words": [
+            "favor",
+            "un",
+            "por",
+            "café"
+          ],
+          "answer": [
+            "un",
+            "café",
+            "por",
+            "favor"
+          ]
+        },
+        {
+          "type": "vocabulary_choice",
+          "prompt": "What would you say when you want to pay?",
+          "options": [
+            {
+              "emoji": "🧾",
+              "text": "La cuenta, por favor"
+            },
+            {
+              "emoji": "☕",
+              "text": "Un café con leche"
+            },
+            {
+              "emoji": "💧",
+              "text": "Un vaso de agua"
+            }
+          ],
+          "correct": 0
+        },
+        {
+          "type": "fill_blank",
+          "prompt": "Quiero un café con ______.",
+          "answer": "leche"
+        }
+      ]
+    },
+    {
+      "id": "despedidas",
+      "title": "Page 3 · Saying goodbye",
+      "vocabulary": [
+        {
+          "word": "Gracias",
+          "translation": "Thank you",
+          "example": "Muchas gracias.",
+          "emoji": "💛"
+        },
+        {
+          "word": "Muchas gracias",
+          "translation": "Thank you very much",
+          "example": "Muchas gracias por el café.",
+          "emoji": "🙏"
+        },
+        {
+          "word": "Adiós",
+          "translation": "Goodbye",
+          "example": "Adiós, que tengas un buen día.",
+          "emoji": "👋"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "true_false",
+          "statement": "«Gracias» means “Thank you.”",
+          "answer": true
+        },
+        {
+          "type": "rearrange_words",
+          "prompt": "Put the words in order to say “Thank you very much.”",
+          "words": [
+            "gracias",
+            "muchas"
+          ],
+          "answer": [
+            "muchas",
+            "gracias"
+          ]
+        },
+        {
+          "type": "vocabulary_choice",
+          "prompt": "Which phrase means “Goodbye”?",
+          "options": [
+            {
+              "emoji": "👋",
+              "text": "Adiós"
+            },
+            {
+              "emoji": "🙏",
+              "text": "Muchas gracias"
+            },
+            {
+              "emoji": "☀️",
+              "text": "Buenos días"
+            }
+          ],
+          "correct": 0
+        },
+        {
+          "type": "fill_blank",
+          "prompt": "«Muchas ______» means “Thank you very much.”",
+          "answer": "gracias"
+        }
+      ]
+    }
+  ]
+}

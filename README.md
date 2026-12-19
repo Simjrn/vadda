@@ -1,19 +1,6 @@
 # Vadda
 
-Vadda is a Streamlit language-learning app with accounts, self-paced vocabulary lessons, and a course editor. Course packages are stored on disk as:
-
-```text
-data/
-├── courses/
-│   └── vot-en/
-│       ├── course.json
-│       ├── flag.png
-│       └── audios/
-│           └── <uploaded clips>
-└── vadda.sqlite3
-```
-
-The JSON course file contains course metadata and lessons. Vocabulary entries can link to clips with relative paths such as `audios/abc123-greeting.mp3`. Courses are public by default; unshared courses are visible only to their owner. Account passwords are stored as salted PBKDF2 hashes.
+Vadda is a Streamlit language-learning app with accounts and fixed, app-authored courses. The learner site only lists packages shipped in `courses/`; learners cannot publish community courses. The course authoring screen lives at the separate `/editor` URL and is hidden from learner navigation.
 
 ## Run locally
 
@@ -21,33 +8,85 @@ The JSON course file contains course metadata and lessons. Vocabulary entries ca
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py
+VADDA_EDITOR_USERS=your-username streamlit run app.py
 ```
 
-The first account is created from the sign-in screen. Course files and the SQLite database are written to `data/` by default; set `VADDA_DATA_DIR` to use a different persistent location. When creating a course, enter a folder ID such as `vot-en` to choose its package path; leave it blank to derive the ID from the course name.
+Create an account on the learner site using the username in `VADDA_EDITOR_USERS`, then open `/editor`. Only those allowlisted accounts can use the editor. Set multiple authorized usernames as a comma-separated list. Keep the editor allowlist configured only for trusted course authors.
 
-This starter app is intended for a single trusted deployment. Before exposing it publicly, deploy behind HTTPS and add operational controls such as rate limiting, backups, and managed persistent storage.
+User accounts are kept in a local SQLite database. Set `VADDA_DATA_DIR` to change its location and `VADDA_COURSES_DIR` to change where built-in course packages are written. Deployments that need course edits to persist must use writable persistent storage and include those changes in the app's course repository.
 
-## Course JSON shape
+## Course package layout
+
+Each package has its own folder and a JSON course file:
+
+```text
+courses/
+└── es-en/
+    ├── course.json
+    ├── flag.png                 # optional; a flag emoji can be used instead
+    └── audios/
+        ├── reading.mp3
+        └── vocabulary-hello.ogg
+```
+
+`courses/es-en/course.json` is the included English-to-Spanish practice course. Its reading appears before its vocabulary pages and has synthesized Spanish narration in `audios/reading.wav`. Replace or add clips in `/editor` and set `reading.audio` to `audios/<filename>` to change the reading player.
+
+## Course JSON format
+
+Course files use `schema_version: 2` and include course metadata, a reading, and ordered pages. Each page can contain vocabulary and any combination of the supported exercise types: `true_false`, `rearrange_words`, `vocabulary_choice` (with emoji/image choices), and `fill_blank`.
 
 ```json
 {
-  "schema_version": 1,
-  "slug": "voro-for-english",
-  "title": "Võro for English",
+  "schema_version": 2,
+  "slug": "es-en",
+  "title": "Spanish for English Speakers",
   "source_language": "English",
-  "target_language": "Võro",
-  "description": "A starter course",
-  "flag": "flag.png",
-  "units": [
+  "target_language": "Spanish",
+  "description": "A structured beginner course.",
+  "flag_emoji": "🇪🇸",
+  "flag": null,
+  "reading": {
+    "title": "Listen and read",
+    "audio": "audios/reading.mp3",
+    "paragraphs": ["Hola, me llamo Ana."]
+  },
+  "pages": [
     {
-      "title": "Getting started",
-      "items": [
+      "id": "greetings",
+      "title": "Greetings",
+      "vocabulary": [
         {
-          "word": "Tere",
+          "word": "Hola",
           "translation": "Hello",
-          "example": "",
-          "audio": "audios/abc123-greeting.mp3"
+          "example": "Hola, me llamo Ana.",
+          "emoji": "👋"
+        }
+      ],
+      "exercises": [
+        {
+          "type": "true_false",
+          "statement": "«Hola» means “Hello.”",
+          "answer": true
+        },
+        {
+          "type": "rearrange_words",
+          "prompt": "Make the sentence.",
+          "words": ["Ana", "llamo", "me"],
+          "answer": ["me", "llamo", "Ana"]
+        },
+        {
+          "type": "vocabulary_choice",
+          "prompt": "Which word means hello?",
+          "options": [
+            {"emoji": "👋", "text": "Hola"},
+            {"emoji": "🌙", "text": "Buenas noches"}
+          ],
+          "correct": 0
+        },
+        {
+          "type": "fill_blank",
+          "prompt": "______ días",
+          "answer": "Buenos"
         }
       ]
     }
@@ -55,4 +94,10 @@ This starter app is intended for a single trusted deployment. Before exposing it
 }
 ```
 
-Run the storage tests with `python -m unittest discover -s tests`.
+Media references are relative to the course folder. Audio files belong under `audios/`; course flags use a filename in the course root. The editor checks course structure and prevents media paths from escaping their package.
+
+Run the storage and package tests with:
+
+```bash
+python -m unittest discover -s tests
+```

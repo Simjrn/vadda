@@ -14,7 +14,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = Path(os.environ.get("VADDA_DATA_DIR", ROOT / "data"))
-COURSES_DIR = DATA_DIR / "courses"
+COURSES_DIR = Path(os.environ.get("VADDA_COURSES_DIR", ROOT / "courses"))
 DATABASE_PATH = DATA_DIR / "vadda.sqlite3"
 PASSWORD_ITERATIONS = 310_000
 MAX_AUDIO_BYTES = 15 * 1024 * 1024
@@ -110,17 +110,27 @@ def course_slug(title: str) -> str:
 
 
 def list_courses(user_id: int) -> list[dict[str, Any]]:
-    with connect() as connection:
-        rows = connection.execute(
-            """
-            SELECT c.*, u.username AS owner_name
-            FROM courses c JOIN users u ON u.id = c.owner_id
-            WHERE c.is_public = 1 OR c.owner_id = ?
-            ORDER BY c.updated_at DESC, c.title COLLATE NOCASE
-            """,
-            (user_id,),
-        ).fetchall()
-    return [dict(row) for row in rows]
+    del user_id
+    courses = []
+    COURSES_DIR.mkdir(parents=True, exist_ok=True)
+    for path in sorted(COURSES_DIR.glob("*/course.json")):
+        try:
+            course = json.loads(path.read_text(encoding="utf-8"))
+            slug = path.parent.name
+            if course.get("slug") != slug:
+                continue
+            courses.append(
+                {
+                    "slug": slug,
+                    "title": course["title"],
+                    "source_language": course["source_language"],
+                    "target_language": course["target_language"],
+                    "description": course.get("description", ""),
+                }
+            )
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, AttributeError):
+            continue
+    return courses
 
 
 def list_owned_courses(user_id: int) -> list[dict[str, Any]]:
@@ -130,6 +140,170 @@ def list_owned_courses(user_id: int) -> list[dict[str, Any]]:
             (user_id,),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def is_course_editor(username: str) -> bool:
+    allowed = {
+        item.strip().casefold()
+        for item in os.environ.get("VADDA_EDITOR_USERS", "").split(",")
+        if item.strip()
+    }
+    return username.strip().casefold() in allowed
+
+
+def validate_course_package(course: dict[str, Any]) -> None:
+    if not isinstance(course, dict) or course.get("schema_version") != 2:
+        raise ValueError("Course JSON must use schema_version 2.")
+    slug = course.get("slug")
+    if not isinstance(slug, str) or len(slug) > 60 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        raise ValueError("Course slug must contain lowercase letters, numbers, and hyphens.")
+    for field in ("title", "source_language", "target_language"):
+        if not isinstance(course.get(field), str) or not course[field].strip():
+            raise ValueError(f"Course field '{field}' is required.")
+    reading = course.get("reading")
+    if not isinstance(reading, dict) or not isinstance(reading.get("paragraphs"), list) or not reading["paragraphs"]:
+        raise ValueError("Course needs a reading section with at least one paragraph.")
+    if not all(isinstance(text, str) and text.strip() for text in reading["paragraphs"]):
+        raise ValueError("Reading paragraphs must be non-empty text.")
+    asset_paths = []
+    if reading.get("audio"):
+        asset_paths.append(reading["audio"])
+    flag = course.get("flag")
+    if flag:
+        asset_paths.append(flag)
+    pages = course.get("pages")
+    if not isinstance(pages, list) or not pages:
+        raise ValueError("Course needs at least one learning page.")
+    seen_page_ids: set[str] = set()
+    supported_exercises = {"true_false", "rearrange_words", "vocabulary_choice", "fill_blank"}
+    for page in pages:
+        if not isinstance(page, dict) or not isinstance(page.get("title"), str) or not page["title"].strip():
+            raise ValueError("Every page needs a title.")
+        page_id = page.get("id")
+        if not isinstance(page_id, str) or not re.fullmatch(r"[a-z0-9-]+", page_id) or page_id in seen_page_ids:
+            raise ValueError("Every page needs a unique lowercase id.")
+        seen_page_ids.add(page_id)
+        vocabulary = page.get("vocabulary", [])
+        if not isinstance(vocabulary, list):
+            raise ValueError(f"Vocabulary on '{page['title']}' must be a list.")
+        for item in vocabulary:
+            if not isinstance(item, dict) or not all(
+                isinstance(item.get(field), str) and item[field].strip()
+                for field in ("word", "translation")
+            ):
+                raise ValueError(f"Every vocabulary item on '{page['title']}' needs a word and translation.")
+            if item.get("audio"):
+                asset_paths.append(item["audio"])
+        exercises = page.get("exercises", [])
+        if not isinstance(exercises, list):
+            raise ValueError(f"Exercises on '{page['title']}' must be a list.")
+        for exercise in exercises:
+            if not isinstance(exercise, dict) or exercise.get("type") not in supported_exercises:
+                raise ValueError(f"Unsupported exercise type on '{page['title']}'.")
+            kind = exercise["type"]
+            if kind == "true_false" and (
+                not isinstance(exercise.get("statement"), str)
+                or not isinstance(exercise.get("answer"), bool)
+            ):
+                raise ValueError("True/false exercises need a statement and boolean answer.")
+            if kind == "rearrange_words" and (
+                not isinstance(exercise.get("words"), list)
+                or not isinstance(exercise.get("answer"), list)
+                or not exercise["words"]
+            ):
+                raise ValueError("Rearrange exercises need words and an answer sequence.")
+            if kind == "vocabulary_choice" and (
+                not isinstance(exercise.get("options"), list)
+                or len(exercise["options"]) < 2
+                or type(exercise.get("correct")) is not int
+                or not 0 <= exercise["correct"] < len(exercise["options"])
+            ):
+                raise ValueError("Vocabulary choice exercises need options and a valid correct index.")
+            if kind == "vocabulary_choice" and not all(
+                isinstance(option, dict) and isinstance(option.get("text"), str)
+                for option in exercise["options"]
+            ):
+                raise ValueError("Vocabulary choices need text labels.")
+            if kind == "fill_blank" and (
+                not isinstance(exercise.get("prompt"), str)
+                or not isinstance(exercise.get("answer"), str)
+            ):
+                raise ValueError("Fill-in-the-blank exercises need a prompt and answer.")
+            if exercise.get("audio"):
+                asset_paths.append(exercise["audio"])
+    for asset in asset_paths:
+        if not isinstance(asset, str):
+            raise ValueError("Course media paths must be strings.")
+        parts = Path(asset).parts
+        if (
+            Path(asset).is_absolute()
+            or ".." in parts
+            or (asset.startswith("audios/") and Path(asset).suffix.lower() not in ALLOWED_AUDIO_EXTENSIONS)
+            or (not asset.startswith("audios/") and Path(asset).name != asset)
+        ):
+            raise ValueError(f"Invalid course media path: {asset}")
+
+
+def save_course_package(
+    course: dict[str, Any],
+    *,
+    audio_uploads: list[tuple[str, bytes]] | None = None,
+    flag_upload: tuple[str, bytes] | None = None,
+) -> Path:
+    validate_course_package(course)
+    slug = course["slug"]
+    course_dir = course_directory(slug)
+    audio_dir = course_dir / "audios"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+
+    uploads = audio_uploads or []
+    for filename, content in uploads:
+        if Path(filename).suffix.lower() not in ALLOWED_AUDIO_EXTENSIONS:
+            raise ValueError(f"{filename}: unsupported audio format.")
+        if len(content) > MAX_AUDIO_BYTES:
+            raise ValueError(f"{filename}: audio clips must be 15 MB or smaller.")
+    if flag_upload is not None:
+        filename, content = flag_upload
+        if Path(filename).suffix.lower() not in ALLOWED_FLAG_EXTENSIONS:
+            raise ValueError("Use a PNG, JPG, JPEG, or WEBP image for the course flag.")
+        if len(content) > MAX_FLAG_BYTES:
+            raise ValueError("Course flag images must be 3 MB or smaller.")
+
+    uploaded_paths: dict[str, str] = {}
+    for filename, content in uploads:
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", Path(filename).name).strip(".-")
+        if not safe_name or safe_name in {".", ".."}:
+            raise ValueError(f"{filename}: invalid audio filename.")
+        if safe_name in uploaded_paths.values():
+            raise ValueError(f"Two audio uploads resolve to the same filename: {safe_name}")
+        (audio_dir / safe_name).write_bytes(content)
+        uploaded_paths[filename] = f"audios/{safe_name}"
+
+    def update_uploaded_references(container: dict) -> None:
+        audio = container.get("audio")
+        if isinstance(audio, str):
+            for original_name, saved_path in uploaded_paths.items():
+                if audio == f"audios/{original_name}":
+                    container["audio"] = saved_path
+                    break
+
+    update_uploaded_references(course.get("reading", {}))
+    for page in course.get("pages", []):
+        for item in page.get("vocabulary", []):
+            update_uploaded_references(item)
+        for exercise in page.get("exercises", []):
+            update_uploaded_references(exercise)
+    if flag_upload:
+        filename, content = flag_upload
+        extension = Path(filename).suffix.lower()
+        flag_name = f"flag{extension}"
+        (course_dir / flag_name).write_bytes(content)
+        course["flag"] = flag_name
+
+    temporary_path = course_dir / "course.json.tmp"
+    temporary_path.write_text(json.dumps(course, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary_path.replace(course_dir / "course.json")
+    return course_dir
 
 
 def save_course(
