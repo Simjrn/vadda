@@ -198,6 +198,22 @@ def validate_course_package(course: dict[str, Any]) -> None:
                 raise ValueError("Every lesson needs a title.")
             if "description" in lesson and not isinstance(lesson["description"], str):
                 raise ValueError(f"Description on lesson '{lesson['title']}' must be text.")
+            lesson_reading = lesson.get("reading")
+            if lesson_reading is not None:
+                if (
+                    not isinstance(lesson_reading, dict)
+                    or not isinstance(lesson_reading.get("paragraphs"), list)
+                    or not lesson_reading["paragraphs"]
+                    or not all(
+                        isinstance(text, str) and text.strip()
+                        for text in lesson_reading["paragraphs"]
+                    )
+                ):
+                    raise ValueError(
+                        f"Lesson '{lesson['title']}' needs a reading section with non-empty paragraphs."
+                    )
+                if lesson_reading.get("audio"):
+                    asset_paths.append(lesson_reading["audio"])
             lesson_id = lesson.get("id")
             if (
                 not isinstance(lesson_id, str)

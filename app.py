@@ -218,7 +218,7 @@ def show_lesson() -> None:
         st.caption(selected_lesson["description"])
     reading = selected_lesson.get("reading", course.get("reading", {}))
     st.subheader(reading.get("title", "Listen and read"))
-    reading_audio = reading.get("audio")
+    reading_audio = reading.get("audio") or course.get("reading", {}).get("audio")
     if reading_audio:
         audio_path = storage.course_directory(slug) / reading_audio
         course_dir = storage.course_directory(slug).resolve()

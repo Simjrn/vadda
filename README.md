@@ -42,7 +42,7 @@ courses/
         └── vocabulary-hello.ogg
 ```
 
-`courses/es-en/course.json` is the included English-to-Spanish practice course. Its reading appears at the beginning of each lesson, before its pages. Each lesson contains ordered pages with vocabulary and exercises. The reading has synthesized Spanish narration in `audios/reading.wav`. Replace or add clips in `/editor` and set `reading.audio` to `audios/<filename>` to change the reading player.
+`courses/es-en/course.json` is the included English-to-Spanish practice course. Each lesson has its own short contextual reading before its pages, showing the language in a situation. Lesson readings can use their own paragraphs and audio; if lesson audio is omitted, the course reading audio is used. Each lesson contains ordered pages with vocabulary and exercises. Replace or add clips in `/editor` and set `reading.audio` to `audios/<filename>` to change the course reading player.
 
 ## Course JSON format
 
@@ -68,6 +68,10 @@ Course files use `schema_version: 2` and include course metadata, a reading, ord
       "id": "greetings",
       "title": "Greetings",
       "description": "Learn basic greetings.",
+      "reading": {
+        "title": "In context · Meeting someone",
+        "paragraphs": ["Ana greets her new neighbor and introduces herself."]
+      },
       "pages": [
         {
           "id": "hello",

@@ -21,6 +21,13 @@
       "id": "greetings-and-introductions",
       "title": "Greetings and introductions",
       "description": "Say hello and introduce yourself.",
+      "reading": {
+        "title": "In context · Meeting someone in Madrid",
+        "paragraphs": [
+          "Es por la mañana en Madrid. Ana saluda a una vecina nueva: «¡Hola! Buenos días. Me llamo Ana».",
+          "La vecina responde con una sonrisa y Ana le pregunta cómo se llama."
+        ]
+      },
       "pages": [
         {
           "id": "greetings",
@@ -107,6 +114,13 @@
       "id": "at-the-cafe",
       "title": "At the café",
       "description": "Order a drink and ask for the bill.",
+      "reading": {
+        "title": "In context · Ordering at a café",
+        "paragraphs": [
+          "Ana entra en una cafetería pequeña y pide: «Un café con leche y un vaso de agua, por favor».",
+          "Después de tomar su café, Ana le pide la cuenta al camarero."
+        ]
+      },
       "pages": [
         {
           "id": "ordering",
@@ -199,6 +213,13 @@
       "id": "thanks-and-goodbyes",
       "title": "Thanks and goodbyes",
       "description": "Thank people and say goodbye.",
+      "reading": {
+        "title": "In context · Leaving the café",
+        "paragraphs": [
+          "Ana paga la cuenta y le dice al camarero: «Muchas gracias por el café».",
+          "Al salir, Ana sonríe y se despide: «¡Hasta luego! Que tengas un buen día»."
+        ]
+      },
       "pages": [
         {
           "id": "saying-thank-you",

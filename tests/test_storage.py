@@ -135,6 +135,9 @@ class StorageTests(unittest.TestCase):
             {"true_false", "rearrange_words", "vocabulary_choice", "fill_blank"},
         )
         self.assertTrue(all(lesson["pages"] for lesson in course["lessons"]))
+        lesson_readings = [lesson["reading"]["paragraphs"] for lesson in course["lessons"]]
+        self.assertEqual(len(lesson_readings), 3)
+        self.assertEqual(len({paragraphs[0] for paragraphs in lesson_readings}), 3)
         self.assertTrue(
             (self.storage.ROOT / "courses" / course["slug"] / course["reading"]["audio"]).is_file()
         )
@@ -150,6 +153,14 @@ class StorageTests(unittest.TestCase):
         )
         course["lessons"][0]["pages"] = []
         with self.assertRaisesRegex(ValueError, "needs at least one page"):
+            self.storage.validate_course_package(course)
+
+    def test_lesson_reading_requires_context_text(self):
+        course = json.loads(
+            (self.storage.ROOT / "courses" / "es-en" / "course.json").read_text(encoding="utf-8")
+        )
+        course["lessons"][0]["reading"]["paragraphs"] = []
+        with self.assertRaisesRegex(ValueError, "reading section with non-empty paragraphs"):
             self.storage.validate_course_package(course)
 
     def test_editor_passcode_works_without_a_learner_account(self):
