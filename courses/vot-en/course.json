@@ -149,7 +149,13 @@
       "reading": {
         "title": "Good morning!",
         "paragraphs": [
-          "Petteri: Üvvä omnikkoa! \\n\nToni: Tere! Kui meeb?\nPetteri: Üvässi, passibad. Ja siä?\nToni: Üvässi meeb, passibad\nPetteri: Ah, millõ piäb menne nüd\nToni: Jaamme üvässi!\nPetteri: Nätšemiin!"
+          "Petteri: Üvvä omnikkoa!",
+          "Toni: Tere! Kui meeb?",
+          "Petteri: Üvässi, passibad. Ja siä?",
+          "Toni: Üvässi meeb, passibad",
+          "Petteri: Ah, millõ piäb menne nüd",
+          "Toni: Jaamme üvässi!",
+          "Petteri: Nätšemiin!"
         ]
       }
     }
