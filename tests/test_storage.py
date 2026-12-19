@@ -1,0 +1,124 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+
+class StorageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.patcher = patch.dict(os.environ, {"VADDA_DATA_DIR": self.temp.name})
+        self.patcher.start()
+        from vadda import storage
+
+        self.storage = storage
+        storage.DATA_DIR = Path(self.temp.name)
+        storage.COURSES_DIR = storage.DATA_DIR / "courses"
+        storage.DATABASE_PATH = storage.DATA_DIR / "vadda.sqlite3"
+        storage.initialize_database()
+
+    def tearDown(self):
+        self.patcher.stop()
+        self.temp.cleanup()
+
+    def test_password_authentication_and_username_validation(self):
+        user_id = self.storage.create_user("learner-1", "this-is-a-long-password")
+        self.assertEqual(self.storage.authenticate_user("learner-1", "this-is-a-long-password")["id"], user_id)
+        self.assertIsNone(self.storage.authenticate_user("learner-1", "wrong-password"))
+        with self.assertRaises(ValueError):
+            self.storage.create_user("x", "short")
+
+    def test_save_course_writes_course_json_and_audio_link(self):
+        user_id = self.storage.create_user("learner-2", "another-long-password")
+        slug, course = self.storage.save_course(
+            owner_id=user_id,
+            title="Võro for English",
+            folder_id="vot-en",
+            source_language="English",
+            target_language="Võro",
+            description="A starter course",
+            units=[
+                {
+                    "title": "Greetings",
+                    "items": [
+                        {
+                            "word": "Tere",
+                            "translation": "Hello",
+                            "example": "",
+                            "audio": None,
+                        }
+                    ],
+                },
+                {
+                    "title": "Goodbyes",
+                    "items": [
+                        {
+                            "word": "Nägemist",
+                            "translation": "Goodbye",
+                            "example": "",
+                            "audio": None,
+                        }
+                    ],
+                },
+            ],
+            is_public=True,
+            flag=("flag.png", b"sample image"),
+            audio_uploads={"1:0": ("goodbye.wav", b"sample audio")},
+        )
+        self.assertEqual(slug, "vot-en")
+        course_path = self.storage.course_directory(slug) / "course.json"
+        saved = json.loads(course_path.read_text(encoding="utf-8"))
+        audio = saved["units"][1]["items"][0]["audio"]
+        self.assertEqual(audio, course["units"][1]["items"][0]["audio"])
+        self.assertTrue((course_path.parent / audio).is_file())
+        self.assertTrue((course_path.parent / "flag.png").is_file())
+        self.assertEqual([unit["title"] for unit in saved["units"]], ["Greetings", "Goodbyes"])
+        self.assertEqual(self.storage.load_course(slug)["title"], "Võro for English")
+
+    def test_user_cannot_overwrite_another_users_folder(self):
+        owner = self.storage.create_user("owner", "owner-password-long")
+        other_user = self.storage.create_user("another", "another-password-long")
+        self.storage.save_course(
+            owner_id=owner,
+            title="Shared name",
+            source_language="English",
+            target_language="Võro",
+            description="",
+            units=[{"title": "One", "items": [{"word": "Tere", "translation": "Hello"}]}],
+            is_public=True,
+        )
+        with self.assertRaisesRegex(ValueError, "already in use"):
+            self.storage.save_course(
+                owner_id=other_user,
+                title="Shared name",
+                source_language="English",
+                target_language="Võro",
+                description="",
+                units=[{"title": "One", "items": [{"word": "Wrong", "translation": "Changed"}]}],
+                is_public=True,
+                audio_uploads={"0:0": ("overwrite.wav", b"not written")},
+            )
+        saved = self.storage.load_course("shared-name")
+        self.assertEqual(saved["units"][0]["items"][0]["word"], "Tere")
+        self.assertEqual(list((self.storage.course_directory("shared-name") / "audios").iterdir()), [])
+
+    def test_private_course_is_only_visible_to_owner(self):
+        owner = self.storage.create_user("owner", "owner-password-long")
+        visitor = self.storage.create_user("visitor", "visitor-password-long")
+        self.storage.save_course(
+            owner_id=owner,
+            title="Private course",
+            source_language="English",
+            target_language="Võro",
+            description="",
+            units=[{"title": "One", "items": [{"word": "Tere", "translation": "Hello"}]}],
+            is_public=False,
+        )
+        self.assertEqual(len(self.storage.list_courses(owner)), 1)
+        self.assertEqual(self.storage.list_courses(visitor), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
