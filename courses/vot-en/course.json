@@ -142,6 +142,57 @@
               ],
               "correct": 1,
               "audio": "audios/vot_en_page_3_exercise_0-Vocaroo-19-Dec-2026-15_44_15-GMT-0000-1dLeywEvNOlL.mp3"
+            },
+            {
+              "type": "listen_choice",
+              "prompt": "",
+              "options": [
+                {
+                  "text": "Väďďa čeeli"
+                },
+                {
+                  "text": "Vaďďa čeeli"
+                },
+                {
+                  "text": "Väddä čeeli"
+                }
+              ],
+              "correct": 1,
+              "audio": "audios/vot_en_page_3_exercise_1-Vocaroo-19-Dec-2026-15_54_12-GMT-0000-141OhT76T8SD.mp3"
+            },
+            {
+              "type": "listen_choice",
+              "prompt": "Choose the correct spelling based on what you hear",
+              "options": [
+                {
+                  "text": "Ižorad"
+                },
+                {
+                  "text": "Izorad"
+                },
+                {
+                  "text": "Išorad"
+                }
+              ],
+              "correct": 0,
+              "audio": "audios/vot_en_page_3_exercise_2-Vocaroo-19-Dec-2026-15_55_15-GMT-0000-1ga7sTYRFkNL.mp3"
+            },
+            {
+              "type": "listen_choice",
+              "prompt": "Choose the correct spelling based on what you hear",
+              "options": [
+                {
+                  "text": "Uu"
+                },
+                {
+                  "text": "Üü"
+                },
+                {
+                  "text": "Öö"
+                }
+              ],
+              "correct": 1,
+              "audio": "audios/vot_en_page_3_exercise_3-Vocaroo-19-Dec-2026-15_56_25-GMT-0000-15NxiAP7WMXh.mp3"
             }
           ]
         }
