@@ -17,12 +17,18 @@ On Streamlit Community Cloud, open the app's **Settings → Secrets** and add:
 
 ```toml
 VADDA_EDITOR_PASSWORD = "your-long-random-passcode"
+VADDA_GITHUB_TOKEN = "github-token-with-contents-write-access"
+VADDA_GITHUB_REPOSITORY = "Simjrn/vadda"
+VADDA_GITHUB_BRANCH = "main"
 ```
 
-Save the settings and let the app restart, then visit `/editor` and enter that passcode. Locally, you can set the environment variable in the same terminal before starting Streamlit:
+Use a fine-grained GitHub token with **Contents: read and write** permission for the selected repository, and configure a branch that allows direct commits. Course saves are committed to the configured branch, so they survive app restarts and redeployments. Save the settings and let the app restart, then visit `/editor` and enter the editor passcode. Locally, you can set these environment variables in the same terminal before starting Streamlit:
 
 ```bash
 export VADDA_EDITOR_PASSWORD='your-long-random-passcode'
+export VADDA_GITHUB_TOKEN='github-token-with-contents-write-access'
+export VADDA_GITHUB_REPOSITORY='Simjrn/vadda'
+export VADDA_GITHUB_BRANCH='main'
 streamlit run app.py
 ```
 

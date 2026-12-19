@@ -163,6 +163,68 @@ class StorageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reading section with non-empty paragraphs"):
             self.storage.validate_course_package(course)
 
+    def test_publish_course_package_commits_files_and_removes_stale_assets(self):
+        course_dir = self.storage.COURSES_DIR / "persistent-course"
+        course_dir.mkdir(parents=True)
+        (course_dir / "course.json").write_text(
+            json.dumps({"slug": "persistent-course", "title": "Persistent course"}),
+            encoding="utf-8",
+        )
+        responses = {
+            ("GET", "/repos/Simjrn/vadda/git/ref/heads/main"): {
+                "object": {"sha": "commit-old"}
+            },
+            ("GET", "/repos/Simjrn/vadda/git/commits/commit-old"): {
+                "tree": {"sha": "tree-old"}
+            },
+            ("GET", "/repos/Simjrn/vadda/git/trees/tree-old?recursive=1"): {
+                "tree": [
+                    {"path": "courses/persistent-course/course.json", "type": "blob"},
+                    {"path": "courses/persistent-course/old.wav", "type": "blob"},
+                ]
+            },
+            ("POST", "/repos/Simjrn/vadda/git/blobs"): {"sha": "blob-new"},
+            ("POST", "/repos/Simjrn/vadda/git/trees"): {"sha": "tree-new"},
+            ("POST", "/repos/Simjrn/vadda/git/commits"): {"sha": "commit-new"},
+            ("PATCH", "/repos/Simjrn/vadda/git/refs/heads/main"): {
+                "object": {"sha": "commit-new"}
+            },
+        }
+        calls = []
+
+        def fake_github_api(token, endpoint, *, method="GET", payload=None):
+            calls.append((method, endpoint, payload))
+            if method == "POST" and endpoint.endswith("/git/trees"):
+                self.assertEqual(payload["base_tree"], "tree-old")
+                self.assertEqual(
+                    [entry["path"] for entry in payload["tree"]],
+                    ["courses/persistent-course/course.json", "courses/persistent-course/old.wav"],
+                )
+                self.assertIsNone(payload["tree"][1]["sha"])
+            return responses[(method, endpoint)]
+
+        with patch.dict(
+            os.environ,
+            {
+                "VADDA_GITHUB_TOKEN": "test-token",
+                "VADDA_GITHUB_REPOSITORY": "Simjrn/vadda",
+                "VADDA_GITHUB_BRANCH": "main",
+            },
+        ), patch.object(self.storage, "_github_api", side_effect=fake_github_api):
+            commit_sha = self.storage.publish_course_package(course_dir)
+
+        self.assertEqual(commit_sha, "commit-new")
+        self.assertEqual(calls[-1][2], {"sha": "commit-new", "force": False})
+
+    def test_publish_course_package_requires_github_persistence_config(self):
+        course_dir = self.storage.COURSES_DIR / "persistent-course"
+        course_dir.mkdir(parents=True)
+        with patch.dict(
+            os.environ,
+            {"VADDA_GITHUB_TOKEN": "", "VADDA_GITHUB_REPOSITORY": ""},
+        ), self.assertRaisesRegex(ValueError, "GitHub persistence is not configured"):
+            self.storage.publish_course_package(course_dir)
+
     def test_editor_passcode_works_without_a_learner_account(self):
         with patch.dict(os.environ, {"VADDA_EDITOR_PASSWORD": "course-creator-secret"}):
             self.assertTrue(self.storage.editor_password_configured())

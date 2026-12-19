@@ -465,6 +465,11 @@ def show_editor_route() -> None:
         st.rerun()
     st.caption("This authoring URL is protected by the shared editor passcode.")
     st.info("Build a course with forms—no code or course-file syntax required.")
+    if not storage.github_persistence_configured():
+        st.warning(
+            "Course changes are only temporary until GitHub persistence is configured. "
+            "Set VADDA_GITHUB_TOKEN and VADDA_GITHUB_REPOSITORY in the app's secrets."
+        )
     courses = storage.list_courses()
     package_labels = ["Create a new course"] + [
         f"{course['title']} · {course['slug']}" for course in courses
@@ -709,9 +714,20 @@ def show_editor_route() -> None:
                     saved_directory = storage.save_course_package(
                         course, audio_uploads=uploads, flag_upload=flag_upload
                     )
-                    st.success(f"Saved built-in course package: {saved_directory.name}/course.json")
                 except (json.JSONDecodeError, OSError, ValueError) as error:
                     st.error(f"Could not save course: {error}")
+                else:
+                    try:
+                        commit_sha = storage.publish_course_package(saved_directory)
+                    except (OSError, ValueError, KeyError) as error:
+                        st.error(
+                            f"Saved on this app instance, but could not persist the course to GitHub: {error}"
+                        )
+                    else:
+                        st.success(
+                            f"Published {saved_directory.name}/course.json to GitHub "
+                            f"(commit {commit_sha[:7]})."
+                        )
 
 
 def show_home() -> None:

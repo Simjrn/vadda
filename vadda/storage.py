@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -10,6 +11,9 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 import streamlit as st
 
@@ -132,6 +136,132 @@ def list_courses() -> list[dict[str, Any]]:
         except (OSError, json.JSONDecodeError, KeyError, TypeError, AttributeError):
             continue
     return courses
+
+
+def github_persistence_configured() -> bool:
+    return bool(
+        _github_setting("VADDA_GITHUB_TOKEN")
+        and _github_setting("VADDA_GITHUB_REPOSITORY")
+    )
+
+
+def _github_setting(name: str, default: str = "") -> str:
+    value = os.environ.get(name)
+    if value is not None:
+        return value.strip()
+    try:
+        return str(st.secrets.get(name, default)).strip()
+    except FileNotFoundError:
+        return default
+
+
+def _github_api(
+    token: str,
+    endpoint: str,
+    *,
+    method: str = "GET",
+    payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request = Request(
+        f"https://api.github.com{endpoint}",
+        data=body,
+        method=method,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "Vadda-course-editor",
+            **({"Content-Type": "application/json"} if body is not None else {}),
+        },
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise OSError(f"GitHub API returned HTTP {error.code}: {detail}") from error
+
+
+def publish_course_package(course_dir: Path) -> str:
+    token = _github_setting("VADDA_GITHUB_TOKEN")
+    repository = _github_setting("VADDA_GITHUB_REPOSITORY")
+    branch = _github_setting("VADDA_GITHUB_BRANCH", "main")
+    if not token or not repository:
+        raise ValueError(
+            "GitHub persistence is not configured. Set VADDA_GITHUB_TOKEN and "
+            "VADDA_GITHUB_REPOSITORY to keep course updates after app restarts."
+        )
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        raise ValueError("VADDA_GITHUB_REPOSITORY must use the owner/repository format.")
+    if not branch:
+        raise ValueError("VADDA_GITHUB_BRANCH must name the deployment branch.")
+
+    courses_root = COURSES_DIR.resolve()
+    course_dir = course_dir.resolve()
+    if course_dir.parent != courses_root or not course_dir.is_dir():
+        raise ValueError("Only a course package inside the configured courses directory can be published.")
+    slug = course_dir.name
+    encoded_branch = quote(branch, safe="")
+    api_root = f"/repos/{repository}"
+    ref = _github_api(token, f"{api_root}/git/ref/heads/{encoded_branch}")
+    head_sha = ref["object"]["sha"]
+    head_commit = _github_api(token, f"{api_root}/git/commits/{head_sha}")
+    base_tree_sha = head_commit["tree"]["sha"]
+    remote_tree_response = _github_api(
+        token, f"{api_root}/git/trees/{base_tree_sha}?recursive=1"
+    )
+    if remote_tree_response.get("truncated"):
+        raise OSError("GitHub returned an incomplete repository tree; the course was not published.")
+    remote_tree = remote_tree_response["tree"]
+    package_prefix = f"courses/{slug}/"
+
+    files = {
+        f"{package_prefix}{path.relative_to(course_dir).as_posix()}": path.read_bytes()
+        for path in course_dir.rglob("*")
+        if path.is_file() and not path.is_symlink()
+    }
+    entries = []
+    for path, content in sorted(files.items()):
+        blob = _github_api(
+            token,
+            f"{api_root}/git/blobs",
+            method="POST",
+            payload={"content": base64.b64encode(content).decode("ascii"), "encoding": "base64"},
+        )
+        entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+    for entry in remote_tree:
+        if (
+            entry.get("type") == "blob"
+            and entry.get("path", "").startswith(package_prefix)
+            and entry["path"] not in files
+        ):
+            entries.append({"path": entry["path"], "mode": "100644", "type": "blob", "sha": None})
+
+    tree = _github_api(
+        token,
+        f"{api_root}/git/trees",
+        method="POST",
+        payload={"base_tree": base_tree_sha, "tree": entries},
+    )
+    course = json.loads((course_dir / "course.json").read_text(encoding="utf-8"))
+    commit = _github_api(
+        token,
+        f"{api_root}/git/commits",
+        method="POST",
+        payload={
+            "message": f"Update course: {course['title']}",
+            "tree": tree["sha"],
+            "parents": [head_sha],
+        },
+    )
+    _github_api(
+        token,
+        f"{api_root}/git/refs/heads/{encoded_branch}",
+        method="PATCH",
+        payload={"sha": commit["sha"], "force": False},
+    )
+    return commit["sha"]
 
 
 def list_owned_courses(user_id: int) -> list[dict[str, Any]]:
