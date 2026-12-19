@@ -144,8 +144,14 @@ class StorageTests(unittest.TestCase):
         with patch.object(self.storage, "COURSES_DIR", self.storage.ROOT / "courses"):
             self.assertEqual(
                 [item["slug"] for item in self.storage.list_courses()],
-                ["es-en"],
+                ["es-en", "vot-en"],
             )
+        votic_course = json.loads(
+            (self.storage.ROOT / "courses" / "vot-en" / "course.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.storage.validate_course_package(votic_course)
 
     def test_lesson_must_contain_at_least_one_page(self):
         course = json.loads(
