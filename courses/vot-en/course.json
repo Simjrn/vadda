@@ -195,6 +195,38 @@
               "audio": "audios/vot_en_page_3_exercise_3-Vocaroo-19-Dec-2026-15_56_25-GMT-0000-15NxiAP7WMXh.mp3"
             }
           ]
+        },
+        {
+          "id": "page-4",
+          "title": "Page 4",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "true_false",
+              "statement": "Do you use 'Üvvä omnikkoa' in the morning?",
+              "answer": true
+            },
+            {
+              "type": "true_false",
+              "statement": "'Meeb üvässi' means that you are doing badly",
+              "answer": false
+            },
+            {
+              "type": "true_false",
+              "statement": "'Nätšemiin' is a greeting",
+              "answer": false
+            },
+            {
+              "type": "true_false",
+              "statement": "'Üvvä päivää' is used at night",
+              "answer": false
+            },
+            {
+              "type": "true_false",
+              "statement": "'Tere' can be used at any time of the day",
+              "answer": true
+            }
+          ]
         }
       ],
       "reading": {
