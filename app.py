@@ -191,20 +191,6 @@ def show_lesson() -> None:
 
     if selected_lesson is None:
         st.session_state.pop("selected_lesson", None)
-        reading = course.get("reading", {})
-        st.subheader(reading.get("title", "Listen and read"))
-        reading_audio = reading.get("audio")
-        if reading_audio:
-            audio_path = storage.course_directory(slug) / reading_audio
-            course_dir = storage.course_directory(slug).resolve()
-            audio_path = audio_path.resolve()
-            if audio_path.is_relative_to(course_dir) and audio_path.is_file():
-                play_audio(audio_path)
-        else:
-            st.caption("Reading audio will appear here when the course clip is added.")
-        for paragraph in reading.get("paragraphs", []):
-            st.write(paragraph)
-
         st.subheader("Choose a lesson")
         columns = st.columns(2)
         for index, lesson in enumerate(lessons):
@@ -230,6 +216,20 @@ def show_lesson() -> None:
     st.subheader(selected_lesson["title"])
     if selected_lesson.get("description"):
         st.caption(selected_lesson["description"])
+    reading = selected_lesson.get("reading", course.get("reading", {}))
+    st.subheader(reading.get("title", "Listen and read"))
+    reading_audio = reading.get("audio")
+    if reading_audio:
+        audio_path = storage.course_directory(slug) / reading_audio
+        course_dir = storage.course_directory(slug).resolve()
+        audio_path = audio_path.resolve()
+        if audio_path.is_relative_to(course_dir) and audio_path.is_file():
+            play_audio(audio_path)
+    else:
+        st.caption("Reading audio will appear here when the course clip is added.")
+    for paragraph in reading.get("paragraphs", []):
+        st.write(paragraph)
+
     pages = selected_lesson.get("pages", [])
     if not pages:
         st.info("This lesson has no pages yet.")
