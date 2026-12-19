@@ -197,6 +197,21 @@ class StorageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "need Markdown text"):
             self.storage.validate_course_package(course)
 
+    def test_rearrange_exercise_words_and_answer_must_match(self):
+        course = json.loads(
+            (self.storage.ROOT / "courses" / "es-en" / "course.json").read_text(encoding="utf-8")
+        )
+        exercise = next(
+            exercise
+            for lesson in course["lessons"]
+            for page in lesson["pages"]
+            for exercise in page["exercises"]
+            if exercise["type"] == "rearrange_words"
+        )
+        exercise["answer"][0] = "not in the word list"
+        with self.assertRaisesRegex(ValueError, "same words and phrases"):
+            self.storage.validate_course_package(course)
+
     def test_uploaded_question_audio_is_rewritten_in_lesson_page(self):
         course = json.loads(
             (self.storage.ROOT / "courses" / "es-en" / "course.json").read_text(encoding="utf-8")

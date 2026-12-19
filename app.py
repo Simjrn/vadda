@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import streamlit as st
+from streamlit_sortables import sort_items
 
 from vadda import storage
 
@@ -238,10 +239,17 @@ def render_exercise(
         is_correct = (answer == "True") == exercise["answer"]
     elif kind == "rearrange_words":
         st.write(exercise.get("prompt", "Put the words in the correct order."))
-        answer = st.text_input("Write the complete sentence", key=f"rearrange-{key}")
-        expected = " ".join(exercise["answer"])
-        is_correct = " ".join(answer.split()).casefold() == expected.casefold()
-        st.caption("Words: " + " · ".join(exercise["words"]))
+        st.caption("Drag the words to put them in the correct order.")
+        token_to_word = {}
+        for index, word in enumerate(exercise["words"]):
+            token_to_word[word + ("\u2060" * (index + 1))] = word
+        sortable_words = list(token_to_word)
+        sorted_tokens = sort_items(
+            sortable_words,
+            key=f"rearrange-words-{key}",
+        )
+        answer = [token_to_word[token] for token in sorted_tokens]
+        is_correct = answer == exercise["answer"]
     elif kind == "vocabulary_choice":
         st.write(exercise["prompt"])
         options = exercise["options"]
@@ -418,8 +426,9 @@ def edit_exercise(
             value=exercise.get("prompt", ""),
             key=f"{key}-prompt",
         )
+        st.caption("Enter one word or phrase per line in both boxes.")
         words = st.text_area(
-            "Words to arrange (one per line)",
+            "Words to arrange (one word or phrase per line)",
             value="\n".join(exercise.get("words", [])),
             key=f"{key}-words",
         )

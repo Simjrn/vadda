@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+from collections import Counter
 import hashlib
 import hmac
 import json
@@ -409,6 +410,14 @@ def validate_course_package(course: dict[str, Any]) -> None:
                 or not exercise["words"]
             ):
                 raise ValueError("Rearrange exercises need words and an answer sequence.")
+            if kind == "rearrange_words" and (
+                not all(isinstance(word, str) and word.strip() for word in exercise["words"])
+                or not all(isinstance(word, str) and word.strip() for word in exercise["answer"])
+                or Counter(exercise["words"]) != Counter(exercise["answer"])
+            ):
+                raise ValueError(
+                    "Rearrange exercises need the same words and phrases in both lists."
+                )
             if kind == "vocabulary_choice" and (
                 not isinstance(exercise.get("options"), list)
                 or len(exercise["options"]) < 2
