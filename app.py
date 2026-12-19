@@ -278,7 +278,6 @@ def empty_course() -> dict:
     }
 
 
-VADDA_EDITOR_PASSWORD = "vadda"
 def show_editor_route() -> None:
     if not st.session_state.get("editor_authenticated"):
         st.title("Course editor")
