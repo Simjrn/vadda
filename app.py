@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -332,6 +333,165 @@ def empty_course() -> dict:
     }
 
 
+def make_content_id(title: str, existing_ids: set[str]) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-") or "item"
+    candidate = base
+    suffix = 2
+    while candidate in existing_ids:
+        candidate = f"{base}-{suffix}"
+        suffix += 1
+    return candidate
+
+
+def new_lesson(course: dict, title: str = "New lesson") -> dict:
+    existing_ids = {lesson["id"] for lesson in course.get("lessons", [])}
+    lesson_id = make_content_id(title, existing_ids)
+    return {
+        "id": lesson_id,
+        "title": title,
+        "description": "",
+        "reading": {
+            "title": "In context",
+            "paragraphs": ["Add a short text showing the language in context."],
+        },
+        "pages": [new_page("Page 1", course)],
+    }
+
+
+def new_page(title: str, course: dict) -> dict:
+    existing_ids = {
+        page["id"]
+        for lesson in course.get("lessons", [])
+        for page in lesson.get("pages", [])
+    }
+    return {
+        "id": make_content_id(title, existing_ids),
+        "title": title,
+        "vocabulary": [],
+        "exercises": [],
+    }
+
+
+def new_exercise(kind: str) -> dict:
+    if kind == "true_false":
+        return {"type": kind, "statement": "", "answer": True}
+    if kind == "rearrange_words":
+        return {"type": kind, "prompt": "", "words": [], "answer": []}
+    if kind == "vocabulary_choice":
+        return {
+            "type": kind,
+            "prompt": "",
+            "options": [{"text": "Option 1"}, {"text": "Option 2"}],
+            "correct": 0,
+        }
+    return {"type": "fill_blank", "prompt": "", "answer": ""}
+
+
+def edit_exercise(exercise: dict, key: str) -> None:
+    exercise_names = {
+        "true_false": "True or false",
+        "rearrange_words": "Put words in order",
+        "vocabulary_choice": "Choose an answer",
+        "fill_blank": "Fill in the blank",
+    }
+    exercise["type"] = st.selectbox(
+        "Exercise type",
+        list(exercise_names),
+        format_func=exercise_names.get,
+        index=list(exercise_names).index(exercise.get("type", "fill_blank")),
+        key=f"{key}-type",
+    )
+    if exercise["type"] == "true_false":
+        exercise["statement"] = st.text_input(
+            "Question or statement",
+            value=exercise.get("statement", ""),
+            key=f"{key}-statement",
+        )
+        answer = st.selectbox(
+            "Correct answer",
+            ["True", "False"],
+            index=0 if exercise.get("answer", True) else 1,
+            key=f"{key}-answer",
+        )
+        exercise["answer"] = answer == "True"
+    elif exercise["type"] == "rearrange_words":
+        exercise["prompt"] = st.text_input(
+            "Learner instruction",
+            value=exercise.get("prompt", ""),
+            key=f"{key}-prompt",
+        )
+        words = st.text_area(
+            "Words to arrange (one per line)",
+            value="\n".join(exercise.get("words", [])),
+            key=f"{key}-words",
+        )
+        answer = st.text_area(
+            "Correct order (one word or phrase per line)",
+            value="\n".join(exercise.get("answer", [])),
+            key=f"{key}-order",
+        )
+        exercise["words"] = [line.strip() for line in words.splitlines() if line.strip()]
+        exercise["answer"] = [line.strip() for line in answer.splitlines() if line.strip()]
+    elif exercise["type"] == "vocabulary_choice":
+        exercise["prompt"] = st.text_input(
+            "Question",
+            value=exercise.get("prompt", ""),
+            key=f"{key}-prompt",
+        )
+        options = exercise.get("options", [])
+        option_text = st.text_area(
+            "Answer choices (one per line)",
+            value="\n".join(option.get("text", "") for option in options),
+            key=f"{key}-options",
+        )
+        option_lines = [line.strip() for line in option_text.splitlines() if line.strip()]
+        exercise["options"] = [
+            {
+                **(options[index] if index < len(options) else {}),
+                "text": text,
+            }
+            for index, text in enumerate(option_lines)
+        ]
+        if len(option_lines) >= 2:
+            correct = min(exercise.get("correct", 0), len(option_lines) - 1)
+            correct_key = f"{key}-correct"
+            if st.session_state.get(correct_key, 0) >= len(option_lines):
+                st.session_state[correct_key] = correct
+            exercise["correct"] = st.selectbox(
+                "Which choice is correct?",
+                range(len(option_lines)),
+                index=correct,
+                format_func=lambda index: option_lines[index],
+                key=correct_key,
+            )
+        else:
+            st.caption("Add at least two answer choices.")
+    else:
+        exercise["prompt"] = st.text_input(
+            "Sentence or question with a blank",
+            value=exercise.get("prompt", ""),
+            key=f"{key}-prompt",
+        )
+        exercise["answer"] = st.text_input(
+            "Correct answer",
+            value=exercise.get("answer", ""),
+            key=f"{key}-answer",
+        )
+    has_explanation = st.checkbox(
+        "Add an explanation for the answer",
+        value=bool(exercise.get("explanation")),
+        key=f"{key}-has-explanation",
+    )
+    if has_explanation:
+        exercise["explanation"] = st.text_area(
+            "Explanation shown after checking",
+            value=exercise.get("explanation", ""),
+            key=f"{key}-explanation",
+        )
+    else:
+        exercise.pop("explanation", None)
+
+
 def show_editor_route() -> None:
     if not st.session_state.get("editor_authenticated"):
         st.title("Course editor")
@@ -355,7 +515,7 @@ def show_editor_route() -> None:
         st.session_state.pop("editor_authenticated", None)
         st.rerun()
     st.caption("This authoring URL is protected by the shared editor passcode.")
-    st.info("Edit the JSON directly. Link narration with `reading.audio: \"audios/clip.mp3\"`; upload that clip below.")
+    st.info("Build a course with forms—no code or course-file syntax required.")
     courses = storage.list_courses(user_id=0)
     package_labels = ["Create a new course"] + [
         f"{course['title']} · {course['slug']}" for course in courses
@@ -365,33 +525,236 @@ def show_editor_route() -> None:
 
     for slug, package_tab in zip(package_slugs, package_tabs):
         with package_tab:
-            original = storage.load_course(slug) if slug else empty_course()
-            initial_json = json.dumps(original, ensure_ascii=False, indent=2)
+            editor_id = slug or "new-course"
+            state_key = f"course-editor-data-{editor_id}"
+            if state_key not in st.session_state:
+                course = storage.load_course(slug) if slug else empty_course()
+                if "lessons" not in course:
+                    old_pages = course.pop("pages", [])
+                    course["lessons"] = [
+                        {
+                            "id": "lesson-1",
+                            "title": "Lesson 1",
+                            "description": "",
+                            "pages": old_pages or [new_page("Page 1", course)],
+                        }
+                    ]
+                st.session_state[state_key] = course
+            course = st.session_state[state_key]
+            if "lessons" not in course or not course["lessons"]:
+                course["lessons"] = [new_lesson(course)]
 
-            with st.form(f"package_editor-{slug or 'new'}"):
-                course_json = st.text_area(
-                    "Course JSON",
-                    value=initial_json,
-                    height=560,
-                    help="Edit the complete structured course. See README.md for the schema and exercise types.",
-                    key=f"course-json-{slug or 'new'}",
+            st.subheader("Course details")
+            columns = st.columns(2)
+            with columns[0]:
+                course["title"] = st.text_input(
+                    "Course title", value=course["title"], key=f"{editor_id}-title"
                 )
+                course["source_language"] = st.text_input(
+                    "Language learners already know",
+                    value=course["source_language"],
+                    key=f"{editor_id}-source-language",
+                )
+                course["target_language"] = st.text_input(
+                    "Language being learned",
+                    value=course["target_language"],
+                    key=f"{editor_id}-target-language",
+                )
+            with columns[1]:
+                course["slug"] = st.text_input(
+                    "Course identifier (lowercase, use hyphens)",
+                    value=course["slug"],
+                    key=f"{editor_id}-slug",
+                    disabled=slug is not None,
+                )
+                course["description"] = st.text_area(
+                    "Short course description",
+                    value=course.get("description", ""),
+                    key=f"{editor_id}-description",
+                )
+            with st.expander("Optional course introduction and audio"):
+                reading = course.setdefault("reading", {"title": "Listen and read", "paragraphs": [""]})
+                reading["title"] = st.text_input(
+                    "Introduction heading",
+                    value=reading.get("title", "Listen and read"),
+                    key=f"{editor_id}-reading-title",
+                )
+                paragraphs = st.text_area(
+                    "Introduction text (separate paragraphs with a blank line)",
+                    value="\n\n".join(reading.get("paragraphs", [])),
+                    key=f"{editor_id}-reading-paragraphs",
+                )
+                reading["paragraphs"] = [text.strip() for text in paragraphs.split("\n\n") if text.strip()]
                 audio_files = st.file_uploader(
-                    "Upload audio clips referenced by the JSON (MP3, WAV, OGG, M4A, AAC, FLAC)",
+                    "Optional narration audio",
                     type=["mp3", "wav", "ogg", "m4a", "aac", "flac"],
                     accept_multiple_files=True,
-                    key=f"course-audio-{slug or 'new'}",
+                    key=f"{editor_id}-course-audio",
                 )
+                if audio_files:
+                    reading["audio"] = f"audios/{audio_files[0].name}"
                 flag_file = st.file_uploader(
-                    "Course flag image (PNG, JPG, WEBP)",
+                    "Optional course flag image",
                     type=["png", "jpg", "jpeg", "webp"],
-                    key=f"course-flag-{slug or 'new'}",
+                    key=f"{editor_id}-course-flag",
                 )
-                save = st.form_submit_button("Save built-in course", type="primary", width="stretch")
 
-            if save:
+            st.divider()
+            st.subheader("Lessons")
+            lessons = course["lessons"]
+            lesson_by_id = {lesson["id"]: lesson for lesson in lessons}
+            lesson_id = st.selectbox(
+                "Choose a lesson to edit",
+                list(lesson_by_id),
+                format_func=lambda item_id: lesson_by_id[item_id]["title"],
+                key=f"{editor_id}-lesson-choice",
+            )
+            selected_lesson = lesson_by_id[lesson_id]
+
+            lesson_columns = st.columns([1, 1, 3])
+            with lesson_columns[0]:
+                if st.button("Add lesson", key=f"{editor_id}-add-lesson"):
+                    lessons.append(new_lesson(course, f"Lesson {len(lessons) + 1}"))
+                    st.rerun()
+            with lesson_columns[1]:
+                if len(lessons) > 1 and st.button(
+                    "Remove last lesson", key=f"{editor_id}-remove-lesson"
+                ):
+                    lessons.pop()
+                    st.rerun()
+
+            selected_lesson["title"] = st.text_input(
+                "Lesson title",
+                value=selected_lesson["title"],
+                key=f"{editor_id}-{lesson_id}-title",
+            )
+            selected_lesson["description"] = st.text_area(
+                "What will learners learn?",
+                value=selected_lesson.get("description", ""),
+                key=f"{editor_id}-{lesson_id}-description",
+            )
+            lesson_reading = selected_lesson.setdefault(
+                "reading",
+                {
+                    "title": "In context",
+                    "paragraphs": list(course.get("reading", {}).get("paragraphs", [""])),
+                },
+            )
+            lesson_reading["title"] = st.text_input(
+                "Context text heading",
+                value=lesson_reading.get("title", "In context"),
+                key=f"{editor_id}-{lesson_id}-reading-title",
+            )
+            lesson_text = st.text_area(
+                "Context text (separate paragraphs with a blank line)",
+                value="\n\n".join(lesson_reading.get("paragraphs", [])),
+                key=f"{editor_id}-{lesson_id}-reading-text",
+            )
+            lesson_reading["paragraphs"] = [
+                text.strip() for text in lesson_text.split("\n\n") if text.strip()
+            ]
+
+            pages = selected_lesson["pages"]
+            page_by_id = {page["id"]: page for page in pages}
+            page_id = st.selectbox(
+                "Choose a page",
+                list(page_by_id),
+                format_func=lambda item_id: page_by_id[item_id]["title"],
+                key=f"{editor_id}-{lesson_id}-page-choice",
+            )
+            selected_page = page_by_id[page_id]
+            page_columns = st.columns([1, 1, 3])
+            with page_columns[0]:
+                if st.button("Add page", key=f"{editor_id}-{lesson_id}-add-page"):
+                    pages.append(new_page(f"Page {len(pages) + 1}", course))
+                    st.rerun()
+            with page_columns[1]:
+                if len(pages) > 1 and st.button(
+                    "Remove last page", key=f"{editor_id}-{lesson_id}-remove-page"
+                ):
+                    pages.pop()
+                    st.rerun()
+
+            selected_page["title"] = st.text_input(
+                "Page title", value=selected_page["title"], key=f"{editor_id}-{page_id}-title"
+            )
+            st.markdown("#### Vocabulary")
+            for item_index, item in enumerate(selected_page.setdefault("vocabulary", [])):
+                with st.expander(f"Vocabulary item {item_index + 1}: {item.get('word', '')}"):
+                    item["word"] = st.text_input(
+                        "Word or phrase",
+                        value=item.get("word", ""),
+                        key=f"{editor_id}-{page_id}-word-{item_index}",
+                    )
+                    item["translation"] = st.text_input(
+                        "Meaning",
+                        value=item.get("translation", ""),
+                        key=f"{editor_id}-{page_id}-translation-{item_index}",
+                    )
+                    item["example"] = st.text_input(
+                        "Example sentence (optional)",
+                        value=item.get("example", ""),
+                        key=f"{editor_id}-{page_id}-example-{item_index}",
+                    )
+                    item["emoji"] = st.text_input(
+                        "Picture or emoji (optional)",
+                        value=item.get("emoji", ""),
+                        key=f"{editor_id}-{page_id}-emoji-{item_index}",
+                    )
+            vocabulary_columns = st.columns([1, 1, 3])
+            with vocabulary_columns[0]:
+                if st.button("Add vocabulary", key=f"{editor_id}-{page_id}-add-word"):
+                    selected_page["vocabulary"].append(
+                        {"word": "", "translation": "", "example": "", "emoji": ""}
+                    )
+                    st.rerun()
+            with vocabulary_columns[1]:
+                if selected_page["vocabulary"] and st.button(
+                    "Remove last word", key=f"{editor_id}-{page_id}-remove-word"
+                ):
+                    selected_page["vocabulary"].pop()
+                    st.rerun()
+
+            st.markdown("#### Exercises")
+            for exercise_index, exercise in enumerate(selected_page.setdefault("exercises", [])):
+                with st.expander(f"Exercise {exercise_index + 1}"):
+                    edit_exercise(
+                        exercise,
+                        f"{editor_id}-{page_id}-exercise-{exercise_index}",
+                    )
+            exercise_columns = st.columns([2, 1, 3])
+            with exercise_columns[0]:
+                exercise_names = {
+                    "true_false": "True or false",
+                    "rearrange_words": "Put words in order",
+                    "vocabulary_choice": "Choose an answer",
+                    "fill_blank": "Fill in the blank",
+                }
+                exercise_type = st.selectbox(
+                    "Add an exercise",
+                    list(exercise_names),
+                    format_func=exercise_names.get,
+                    key=f"{editor_id}-{page_id}-new-exercise-type",
+                )
+            with exercise_columns[1]:
+                if st.button("Add exercise", key=f"{editor_id}-{page_id}-add-exercise"):
+                    selected_page["exercises"].append(new_exercise(exercise_type))
+                    st.rerun()
+            with exercise_columns[2]:
+                if selected_page["exercises"] and st.button(
+                    "Remove last exercise", key=f"{editor_id}-{page_id}-remove-exercise"
+                ):
+                    selected_page["exercises"].pop()
+                    st.rerun()
+
+            st.divider()
+            if st.button(
+                "Save course",
+                key=f"{editor_id}-save",
+                type="primary",
+                width="stretch",
+            ):
                 try:
-                    course = json.loads(course_json)
                     flag_upload = (flag_file.name, flag_file.getvalue()) if flag_file else None
                     uploads = [(file.name, file.getvalue()) for file in audio_files or []]
                     saved_directory = storage.save_course_package(

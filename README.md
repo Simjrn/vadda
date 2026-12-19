@@ -11,7 +11,7 @@ pip install -r requirements.txt
 VADDA_EDITOR_PASSWORD='set-a-long-random-passcode' streamlit run app.py
 ```
 
-Learner accounts are not required to use `/editor`. Set `VADDA_EDITOR_PASSWORD` to a strong passcode and share it only with course creators; the editor remains locked if the variable is unset. Opening `/editor` prompts for the passcode, while the learner navigation does not link to the editor.
+Learner accounts are not required to use `/editor`. Set `VADDA_EDITOR_PASSWORD` to a strong passcode and share it only with course creators; the editor remains locked if the variable is unset. Opening `/editor` prompts for the passcode, while the learner navigation does not link to the editor. The visual editor lets creators add lessons, contextual readings, pages, vocabulary, and true/false, word-order, multiple-choice, and fill-in-the-blank exercises without editing course files. Changes are saved when the creator selects **Save course**.
 
 On Streamlit Community Cloud, open the app's **Settings → Secrets** and add:
 
