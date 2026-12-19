@@ -109,6 +109,17 @@
             }
           ],
           "exercises": []
+        },
+        {
+          "id": "page-2",
+          "title": "Pronunciation",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "grammar_notes",
+              "content": "#  Votic pronuncation\n\n**Votic doesn't have a standard spelling system like English does, so this course will just use the spellings used by wiktionary.org. **\n\nThese letters are different from English:\nVotic letter | English equivalent |\n----------- | ----------------\n- č (sometimes written as 'tš' or 'c') -> **ch**, like in **ch**urch\n- š -> **sh** like"
+            }
+          ]
         }
       ],
       "reading": {
