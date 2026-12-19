@@ -111,8 +111,7 @@ def course_slug(title: str) -> str:
     return slug
 
 
-def list_courses(user_id: int) -> list[dict[str, Any]]:
-    del user_id
+def list_courses() -> list[dict[str, Any]]:
     courses = []
     COURSES_DIR.mkdir(parents=True, exist_ok=True)
     for path in sorted(COURSES_DIR.glob("*/course.json")):

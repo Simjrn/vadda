@@ -42,57 +42,6 @@ def inject_styles() -> None:
     )
 
 
-def show_auth() -> None:
-    left, right = st.columns([1.05, 0.95], gap="large")
-    with left:
-        st.markdown(
-            """
-            <div class="hero" style="min-height:390px;display:flex;flex-direction:column;justify-content:center">
-              <div class="eyebrow">Small steps. Real fluency.</div>
-              <h1>Make a little room<br>for a new language.</h1>
-              <p>Learn through bite-sized lessons, listen closely, and build fluency a little at a time.</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.markdown("### A learning space that grows with you")
-        st.caption("Follow structured courses built by the Vadda teaching team.")
-    with right:
-        st.write("")
-        st.write("")
-        mode = st.radio("Welcome", ["Sign in", "Create account"], horizontal=True)
-        with st.form("auth_form", clear_on_submit=False):
-            username = st.text_input("Username", placeholder="your-name")
-            password = st.text_input("Password", type="password")
-            if mode == "Create account":
-                confirm = st.text_input("Confirm password", type="password")
-                st.caption("Usernames are public. Passwords must be at least 10 characters.")
-            else:
-                confirm = None
-            submitted = st.form_submit_button(
-                "Create account" if mode == "Create account" else "Sign in",
-                type="primary",
-                width="stretch",
-            )
-        if submitted:
-            try:
-                if mode == "Create account":
-                    if password != confirm:
-                        raise ValueError("The passwords do not match.")
-                    user_id = storage.create_user(username, password)
-                    st.session_state.user = {"id": user_id, "username": username.strip()}
-                    st.success("Your account is ready.")
-                    st.rerun()
-                user = storage.authenticate_user(username, password)
-                if not user:
-                    st.error("Those sign-in details don't match an account.")
-                else:
-                    st.session_state.user = user
-                    st.rerun()
-            except ValueError as error:
-                st.error(str(error))
-
-
 def course_flag(slug: str) -> Path | None:
     directory = storage.course_directory(slug)
     flag = storage.load_course(slug).get("flag")
@@ -112,11 +61,11 @@ def play_audio(path: Path) -> None:
     st.audio(path.read_bytes(), format=audio_formats.get(path.suffix.lower(), "audio/wav"))
 
 
-def show_library(user: dict) -> None:
+def show_library() -> None:
     st.markdown('<div class="eyebrow">Your learning library</div>', unsafe_allow_html=True)
     st.title("Choose a course")
     st.caption("Follow a complete course with a reading, vocabulary pages, and interactive exercises.")
-    courses = storage.list_courses(user["id"])
+    courses = storage.list_courses()
     if not courses:
         st.info("There are no built-in courses yet.")
         return
@@ -516,7 +465,7 @@ def show_editor_route() -> None:
         st.rerun()
     st.caption("This authoring URL is protected by the shared editor passcode.")
     st.info("Build a course with forms—no code or course-file syntax required.")
-    courses = storage.list_courses(user_id=0)
+    courses = storage.list_courses()
     package_labels = ["Create a new course"] + [
         f"{course['title']} · {course['slug']}" for course in courses
     ]
@@ -766,13 +715,7 @@ def show_editor_route() -> None:
 
 
 def show_home() -> None:
-    storage.initialize_database()
     inject_styles()
-    user = st.session_state.get("user")
-    if not user:
-        show_auth()
-        return
-
     if "navigate_to" in st.session_state:
         st.session_state.page = st.session_state.pop("navigate_to")
 
@@ -780,28 +723,22 @@ def show_home() -> None:
         st.markdown("# 🌿 Vadda")
         st.caption("Language learning, made together.")
         st.divider()
-        st.markdown(f"**{user['username']}**")
         page = st.radio(
             "Navigate",
-            ["My courses", "Learn"],
+            ["Course library", "Learn"],
             key="page",
             label_visibility="collapsed",
         )
         st.divider()
         st.caption("Made for curious learners.")
-        if st.button("Sign out", width="stretch"):
-            st.session_state.pop("user", None)
-            st.session_state.pop("selected_course", None)
-            st.rerun()
 
-    if page == "My courses":
-        show_library(user)
+    if page == "Course library":
+        show_library()
     else:
         show_lesson()
 
 
 if __name__ == "__main__":
-    storage.initialize_database()
     st.set_page_config(
         page_title="Vadda — language learning",
         page_icon="🌿",

@@ -143,7 +143,7 @@ class StorageTests(unittest.TestCase):
         )
         with patch.object(self.storage, "COURSES_DIR", self.storage.ROOT / "courses"):
             self.assertEqual(
-                [item["slug"] for item in self.storage.list_courses(user_id=0)],
+                [item["slug"] for item in self.storage.list_courses()],
                 ["es-en"],
             )
 
