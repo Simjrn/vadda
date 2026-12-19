@@ -367,6 +367,52 @@
                 "ja",
                 "siä"
               ]
+            },
+            {
+              "type": "rearrange_words",
+              "prompt": "",
+              "words": [
+                "piäb",
+                "menne",
+                "sillõ"
+              ],
+              "answer": [
+                "sillõ",
+                "piäb",
+                "menne"
+              ]
+            },
+            {
+              "type": "rearrange_words",
+              "prompt": "",
+              "words": [
+                "kui",
+                "ohtõgoa",
+                "üvvä",
+                "meeb"
+              ],
+              "answer": [
+                "üvvä",
+                "ohtõgoa",
+                "kui",
+                "meeb"
+              ]
+            },
+            {
+              "type": "rearrange_words",
+              "prompt": "",
+              "words": [
+                "millõ",
+                "menne",
+                "piäb",
+                "nüd"
+              ],
+              "answer": [
+                "millõ",
+                "piäb",
+                "menne",
+                "nüd"
+              ]
             }
           ]
         }
