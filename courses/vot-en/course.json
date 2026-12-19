@@ -117,7 +117,31 @@
           "exercises": [
             {
               "type": "grammar_notes",
-              "content": "#  Votic pronuncation\n\n**Votic doesn't have a standard spelling system like English does, so this course will just use the spellings used by wiktionary.org.**\n\nThese letters are different from English:\nVotic letter | English equivalent |\n----------- | ----------------\n| č (sometimes written as 'tš' or 'c') | **ch**, like in **ch**urch\n| š | **sh** like in **sh**irt\n| ž | **zh** like in trea**s**ure\n| ď |  a **dy** sound -> doesn't appear in words in English\n| ľ | a **ly** sound, a bit like in mi**lli**on |\n| õ | **ir** like in sh**ir**t |\n| ö | doesn't exist in English, however it's like the **ö** in German |\n| j | **y** like in **y**es\n| ä | **a** like in spl**at**, but _not_ like in f**a**ther |\n| a | **a** like in f**a**ther**, but _not_ like in spl**a**t |\n| ü | doesn't exist in English, but it's like the **y** in Finnish |\n| i | **ee**, like in b**ee** |\n| r | a slightly rolled 'r', like in Finnish |"
+              "content": "#  Votic pronuncation\n\n**Votic doesn't have a standard spelling system like English does, so this course will just use the spellings used by wiktionary.org.**\n\nThese letters are different from English:\nVotic letter | English equivalent |\n----------- | ----------------\n| č (sometimes written as 'tš' or 'c') | **ch**, like in **ch**urch\n| š | **sh** like in **sh**irt\n| ž | **zh** like in trea**s**ure\n| ď |  a **dy** sound -> doesn't appear in words in English\n| ľ | a **ly** sound, a bit like in mi**lli**on |\n| õ | doesn't exist in English, but it's like the Estonian **õ** |\n| ö | doesn't exist in English, however it's like the **ö** in German |\n| j | **y** like in **y**es\n| ä | **a** like in spl**at**, but _not_ like in f**a**ther |\n| a | **a** like in f**a**ther**, but _not_ like in spl**a**t |\n| ü | doesn't exist in English, but it's like the **y** in Finnish |\n| i | **ee**, like in b**ee** |\n| r | a slightly rolled 'r', like in Finnish |"
+            }
+          ]
+        },
+        {
+          "id": "page-3",
+          "title": "Listening practise",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "listen_choice",
+              "prompt": "Choose the correct spelling based on what you hear",
+              "options": [
+                {
+                  "text": "Čainikka"
+                },
+                {
+                  "text": "Čainikkõ"
+                },
+                {
+                  "text": "Čainikkö"
+                }
+              ],
+              "correct": 1,
+              "audio": "audios/vot_en_page_3_exercise_0-Vocaroo-19-Dec-2026-15_44_15-GMT-0000-1dLeywEvNOlL.mp3"
             }
           ]
         }
