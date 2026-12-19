@@ -11,6 +11,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+import streamlit as st
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = Path(os.environ.get("VADDA_DATA_DIR", ROOT / "data"))
@@ -142,12 +144,22 @@ def list_owned_courses(user_id: int) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+def get_editor_password() -> str:
+    password = os.environ.get("VADDA_EDITOR_PASSWORD", "")
+    if password:
+        return password
+    try:
+        return str(st.secrets.get("VADDA_EDITOR_PASSWORD", ""))
+    except FileNotFoundError:
+        return ""
+
+
 def editor_password_configured() -> bool:
-    return bool(os.environ.get("VADDA_EDITOR_PASSWORD", ""))
+    return bool(get_editor_password())
 
 
 def authenticate_editor(password: str) -> bool:
-    configured_password = os.environ.get("VADDA_EDITOR_PASSWORD", "")
+    configured_password = get_editor_password()
     return bool(configured_password) and hmac.compare_digest(password, configured_password)
 
 

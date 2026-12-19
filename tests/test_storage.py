@@ -147,6 +147,13 @@ class StorageTests(unittest.TestCase):
             self.assertFalse(self.storage.editor_password_configured())
             self.assertFalse(self.storage.authenticate_editor("course-creator-secret"))
 
+    def test_editor_passcode_can_be_read_from_streamlit_secrets(self):
+        with patch.dict(os.environ, {"VADDA_EDITOR_PASSWORD": ""}), patch.object(
+            self.storage.st, "secrets", {"VADDA_EDITOR_PASSWORD": "hosted-secret"}
+        ):
+            self.assertTrue(self.storage.authenticate_editor("hosted-secret"))
+            self.assertFalse(self.storage.authenticate_editor("wrong-secret"))
+
     def test_save_course_package_rewrites_uploaded_audio_reference(self):
         course = {
             "schema_version": 2,

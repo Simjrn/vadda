@@ -13,6 +13,19 @@ VADDA_EDITOR_PASSWORD='set-a-long-random-passcode' streamlit run app.py
 
 Learner accounts are not required to use `/editor`. Set `VADDA_EDITOR_PASSWORD` to a strong passcode and share it only with course creators; the editor remains locked if the variable is unset. Opening `/editor` prompts for the passcode, while the learner navigation does not link to the editor.
 
+On Streamlit Community Cloud, open the app's **Settings → Secrets** and add:
+
+```toml
+VADDA_EDITOR_PASSWORD = "your-long-random-passcode"
+```
+
+Save the settings and let the app restart, then visit `/editor` and enter that passcode. Locally, you can set the environment variable in the same terminal before starting Streamlit:
+
+```bash
+export VADDA_EDITOR_PASSWORD='your-long-random-passcode'
+streamlit run app.py
+```
+
 User accounts are kept in a local SQLite database. Set `VADDA_DATA_DIR` to change its location and `VADDA_COURSES_DIR` to change where built-in course packages are written. Deployments that need course edits to persist must use writable persistent storage and include those changes in the app's course repository.
 
 ## Course package layout
