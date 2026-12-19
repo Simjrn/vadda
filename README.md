@@ -8,10 +8,10 @@ Vadda is a Streamlit language-learning app with accounts and fixed, app-authored
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-VADDA_EDITOR_USERS=your-username streamlit run app.py
+VADDA_EDITOR_PASSWORD='set-a-long-random-passcode' streamlit run app.py
 ```
 
-Create an account on the learner site using the username in `VADDA_EDITOR_USERS`, then open `/editor`. Only those allowlisted accounts can use the editor. Set multiple authorized usernames as a comma-separated list. Keep the editor allowlist configured only for trusted course authors.
+Learner accounts are not required to use `/editor`. Set `VADDA_EDITOR_PASSWORD` to a strong passcode and share it only with course creators; the editor remains locked if the variable is unset. Opening `/editor` prompts for the passcode, while the learner navigation does not link to the editor.
 
 User accounts are kept in a local SQLite database. Set `VADDA_DATA_DIR` to change its location and `VADDA_COURSES_DIR` to change where built-in course packages are written. Deployments that need course edits to persist must use writable persistent storage and include those changes in the app's course repository.
 

@@ -142,13 +142,13 @@ def list_owned_courses(user_id: int) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
-def is_course_editor(username: str) -> bool:
-    allowed = {
-        item.strip().casefold()
-        for item in os.environ.get("VADDA_EDITOR_USERS", "").split(",")
-        if item.strip()
-    }
-    return username.strip().casefold() in allowed
+def editor_password_configured() -> bool:
+    return bool(os.environ.get("VADDA_EDITOR_PASSWORD", ""))
+
+
+def authenticate_editor(password: str) -> bool:
+    configured_password = os.environ.get("VADDA_EDITOR_PASSWORD", "")
+    return bool(configured_password) and hmac.compare_digest(password, configured_password)
 
 
 def validate_course_package(course: dict[str, Any]) -> None:

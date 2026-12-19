@@ -138,13 +138,14 @@ class StorageTests(unittest.TestCase):
                 ["es-en"],
             )
 
-    def test_course_editor_allowlist_is_not_part_of_learner_accounts(self):
-        with patch.dict(os.environ, {"VADDA_EDITOR_USERS": "course-author,SECOND-EDITOR"}):
-            self.assertTrue(self.storage.is_course_editor("course-author"))
-            self.assertTrue(self.storage.is_course_editor("second-editor"))
-            self.assertFalse(self.storage.is_course_editor("learner-1"))
-        with patch.dict(os.environ, {"VADDA_EDITOR_USERS": ""}):
-            self.assertFalse(self.storage.is_course_editor("course-author"))
+    def test_editor_passcode_works_without_a_learner_account(self):
+        with patch.dict(os.environ, {"VADDA_EDITOR_PASSWORD": "course-creator-secret"}):
+            self.assertTrue(self.storage.editor_password_configured())
+            self.assertTrue(self.storage.authenticate_editor("course-creator-secret"))
+            self.assertFalse(self.storage.authenticate_editor("wrong-passcode"))
+        with patch.dict(os.environ, {"VADDA_EDITOR_PASSWORD": ""}):
+            self.assertFalse(self.storage.editor_password_configured())
+            self.assertFalse(self.storage.authenticate_editor("course-creator-secret"))
 
     def test_save_course_package_rewrites_uploaded_audio_reference(self):
         course = {

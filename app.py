@@ -279,23 +279,30 @@ def empty_course() -> dict:
 
 
 def show_editor_route() -> None:
-    user = st.session_state.get("user")
-    if not user:
+    if not st.session_state.get("editor_authenticated"):
         st.title("Course editor")
-        st.warning("Sign in on the learner site before opening the course editor.")
-        st.page_link("app.py", label="Go to Vadda")
-        return
-    if not storage.is_course_editor(user["username"]):
-        st.title("Course editor")
-        st.error("This URL is reserved for authorized course creators.")
-        st.page_link("app.py", label="Back to courses")
+        if not storage.editor_password_configured():
+            st.error("The editor is locked. Set VADDA_EDITOR_PASSWORD to enable creator access.")
+            return
+        with st.form("editor_access"):
+            password = st.text_input("Editor passcode", type="password")
+            submitted = st.form_submit_button("Unlock editor", type="primary")
+        if submitted:
+            if storage.authenticate_editor(password):
+                st.session_state.editor_authenticated = True
+                st.rerun()
+            else:
+                st.error("That passcode is not correct.")
         return
 
     st.markdown('<div class="eyebrow">Vadda course authoring</div>', unsafe_allow_html=True)
     st.title("Course editor")
-    st.caption("This authoring URL is restricted to the course creator allowlist.")
+    if st.button("Lock editor", key="lock-editor"):
+        st.session_state.pop("editor_authenticated", None)
+        st.rerun()
+    st.caption("This authoring URL is protected by the shared editor passcode.")
     st.info("Edit the JSON directly. Link narration with `reading.audio: \"audios/clip.mp3\"`; upload that clip below.")
-    courses = storage.list_courses(user["id"])
+    courses = storage.list_courses(user_id=0)
     labels = {"Create a new course": None}
     labels.update({f"{course['title']} · {course['slug']}": course["slug"] for course in courses})
     selected = st.selectbox("Course package", list(labels), key="package-selection")
