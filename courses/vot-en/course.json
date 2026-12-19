@@ -1,0 +1,122 @@
+{
+  "schema_version": 2,
+  "slug": "vot-en",
+  "title": "Votic for English speakers",
+  "source_language": "English",
+  "target_language": "Votic",
+  "description": "Learn with the first ever interactive course for Votic!",
+  "flag": null,
+  "reading": {
+    "title": "Listen and read",
+    "audio": null,
+    "paragraphs": [
+      "Add the course reading here."
+    ]
+  },
+  "lessons": [
+    {
+      "id": "lesson-1",
+      "title": "Greetings",
+      "description": "Learn Votic pronunciations and greetings",
+      "pages": [
+        {
+          "id": "page-1",
+          "title": "Greetings and basic phrases",
+          "vocabulary": [
+            {
+              "word": "Üvvä omnikkoa",
+              "translation": "Good morning",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Üvvä päivää",
+              "translation": "Good day",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Üvvä ohtõgoa",
+              "translation": "Good evening",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Üvvä üüte",
+              "translation": "Good night",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Tere",
+              "translation": "Hi, hello",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Meeb ...",
+              "translation": "It's going... / I am ...",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Kui meeb?",
+              "translation": "How's it going? / How are you?",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Üvässi",
+              "translation": "Well",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Passibad",
+              "translation": "Thanks",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Millõ",
+              "translation": "To me",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Piäb",
+              "translation": "It is necessary",
+              "example": "Millõ piäb - I need",
+              "emoji": ""
+            },
+            {
+              "word": "Sillõ",
+              "translation": "To you",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Jaamme üvässi",
+              "translation": "Goodbye",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Nätšemiin",
+              "translation": "See you later",
+              "example": "",
+              "emoji": ""
+            }
+          ],
+          "exercises": []
+        }
+      ],
+      "reading": {
+        "title": "Good morning!",
+        "paragraphs": [
+          "Petteri: Üvvä omnikkoa!\nToni: Tere! Kui meeb?\nPetteri: Üvässi, passibad. Ja siä?\nToni: Üvässi meeb, passibad\nPetteri: Ah, millõ piäb menne nüd\nToni: Jaamme üvässi!\nPetteri: Nätšemiin!"
+        ]
+      }
+    }
+  ]
+}
