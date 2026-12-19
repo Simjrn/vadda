@@ -126,9 +126,15 @@ class StorageTests(unittest.TestCase):
         self.storage.validate_course_package(course)
         self.assertEqual(course["slug"], "es-en")
         self.assertEqual(
-            {exercise["type"] for page in course["pages"] for exercise in page["exercises"]},
+            {
+                exercise["type"]
+                for lesson in course["lessons"]
+                for page in lesson["pages"]
+                for exercise in page["exercises"]
+            },
             {"true_false", "rearrange_words", "vocabulary_choice", "fill_blank"},
         )
+        self.assertTrue(all(lesson["pages"] for lesson in course["lessons"]))
         self.assertTrue(
             (self.storage.ROOT / "courses" / course["slug"] / course["reading"]["audio"]).is_file()
         )
@@ -137,6 +143,14 @@ class StorageTests(unittest.TestCase):
                 [item["slug"] for item in self.storage.list_courses(user_id=0)],
                 ["es-en"],
             )
+
+    def test_lesson_must_contain_at_least_one_page(self):
+        course = json.loads(
+            (self.storage.ROOT / "courses" / "es-en" / "course.json").read_text(encoding="utf-8")
+        )
+        course["lessons"][0]["pages"] = []
+        with self.assertRaisesRegex(ValueError, "needs at least one page"):
+            self.storage.validate_course_package(course)
 
     def test_editor_passcode_works_without_a_learner_account(self):
         with patch.dict(os.environ, {"VADDA_EDITOR_PASSWORD": "course-creator-secret"}):

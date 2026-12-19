@@ -123,7 +123,13 @@ def show_library(user: dict) -> None:
     for index, course in enumerate(courses):
         with columns[index % 2]:
             saved_course = storage.load_course(course["slug"])
-            pages = saved_course.get("pages", [])
+            lessons = saved_course.get("lessons")
+            if lessons is None:
+                pages = saved_course.get("pages", [])
+                lesson_count = 1 if pages else 0
+            else:
+                pages = [page for lesson in lessons for page in lesson.get("pages", [])]
+                lesson_count = len(lessons)
             word_count = sum(len(page.get("vocabulary", [])) for page in pages)
             flag_path = course_flag(course["slug"])
             if flag_path:
@@ -137,7 +143,7 @@ def show_library(user: dict) -> None:
                 <div class="course-card">
                   <div class="course-flag">{html.escape(saved_course.get('flag_emoji', '🌍')) if not flag_path else ''}</div>
                   <h3 style="margin:.4rem 0">{title}</h3>
-                  <div class="small-muted">{source_language} → {target_language} · {len(pages)} pages · {word_count} words</div>
+                  <div class="small-muted">{source_language} → {target_language} · {lesson_count} lessons · {len(pages)} pages · {word_count} words</div>
                   <p>{description}</p>
                   <div class="small-muted">Structured course · reading, vocabulary and exercises</div>
                 </div>
@@ -146,6 +152,7 @@ def show_library(user: dict) -> None:
             )
             if st.button("Open course", key=f"open-{course['slug']}", type="primary", width="stretch"):
                 st.session_state.selected_course = course["slug"]
+                st.session_state.pop("selected_lesson", None)
                 st.session_state.navigate_to = "Learn"
                 st.rerun()
             st.write("")
@@ -170,25 +177,65 @@ def show_lesson() -> None:
         st.image(flag_path, width=64)
     st.title(course["title"])
     st.caption(course.get("description", ""))
-    reading = course.get("reading", {})
-    st.subheader(reading.get("title", "Listen and read"))
-    reading_audio = reading.get("audio")
-    if reading_audio:
-        audio_path = storage.course_directory(slug) / reading_audio
-        course_dir = storage.course_directory(slug).resolve()
-        audio_path = audio_path.resolve()
-        if audio_path.is_relative_to(course_dir) and audio_path.is_file():
-            play_audio(audio_path)
-    else:
-        st.caption("Reading audio will appear here when the course clip is added.")
-    for paragraph in reading.get("paragraphs", []):
-        st.write(paragraph)
-    pages = course.get("pages", [])
+    lessons = course.get("lessons")
+    if lessons is None:
+        lessons = [{"id": "course-pages", "title": "Course pages", "pages": course.get("pages", [])}]
+    if not lessons:
+        st.info("This course has no lessons yet.")
+        return
+    selected_lesson_id = st.session_state.get("selected_lesson")
+    selected_lesson = next(
+        (lesson for lesson in lessons if lesson["id"] == selected_lesson_id),
+        None,
+    )
+
+    if selected_lesson is None:
+        st.session_state.pop("selected_lesson", None)
+        reading = course.get("reading", {})
+        st.subheader(reading.get("title", "Listen and read"))
+        reading_audio = reading.get("audio")
+        if reading_audio:
+            audio_path = storage.course_directory(slug) / reading_audio
+            course_dir = storage.course_directory(slug).resolve()
+            audio_path = audio_path.resolve()
+            if audio_path.is_relative_to(course_dir) and audio_path.is_file():
+                play_audio(audio_path)
+        else:
+            st.caption("Reading audio will appear here when the course clip is added.")
+        for paragraph in reading.get("paragraphs", []):
+            st.write(paragraph)
+
+        st.subheader("Choose a lesson")
+        columns = st.columns(2)
+        for index, lesson in enumerate(lessons):
+            with columns[index % 2]:
+                with st.container(border=True):
+                    st.markdown(f"### {lesson['title']}")
+                    if lesson.get("description"):
+                        st.write(lesson["description"])
+                    st.caption(f"{len(lesson.get('pages', []))} pages")
+                    if st.button(
+                        "Start lesson",
+                        key=f"start-lesson-{slug}-{lesson['id']}",
+                        type="primary",
+                        width="stretch",
+                    ):
+                        st.session_state.selected_lesson = lesson["id"]
+                        st.rerun()
+        return
+
+    if st.button("← All lessons", key=f"back-to-lessons-{slug}"):
+        st.session_state.pop("selected_lesson", None)
+        st.rerun()
+    st.subheader(selected_lesson["title"])
+    if selected_lesson.get("description"):
+        st.caption(selected_lesson["description"])
+    pages = selected_lesson.get("pages", [])
     if not pages:
-        st.info("This course has no vocabulary pages yet.")
+        st.info("This lesson has no pages yet.")
         return
     page_titles = [page["title"] for page in pages]
-    page_tabs = st.tabs(page_titles, key=f"course-pages-{slug}")
+    page_tabs = st.tabs(page_titles, key=f"course-pages-{slug}-{selected_lesson['id']}")
     for page_index, (page, page_tab) in enumerate(zip(pages, page_tabs)):
         with page_tab:
             st.progress((page_index + 1) / len(pages), text=f"Page {page_index + 1} of {len(pages)}")
@@ -212,11 +259,11 @@ def show_lesson() -> None:
                                 if audio_path.is_relative_to(course_dir) and audio_path.is_file():
                                     play_audio(audio_path)
             for exercise_index, exercise in enumerate(page.get("exercises", [])):
-                render_exercise(slug, page_index, exercise_index, exercise)
+                render_exercise(slug, selected_lesson["id"], page_index, exercise_index, exercise)
 
 
-def render_exercise(slug: str, page_index: int, exercise_index: int, exercise: dict) -> None:
-    key = f"{slug}-{page_index}-{exercise_index}"
+def render_exercise(slug: str, lesson_id: str, page_index: int, exercise_index: int, exercise: dict) -> None:
+    key = f"{slug}-{lesson_id}-{page_index}-{exercise_index}"
     kind = exercise["type"]
     st.divider()
     st.markdown(f"**Exercise {exercise_index + 1}**")
@@ -267,12 +314,19 @@ def empty_course() -> dict:
             "audio": None,
             "paragraphs": ["Add the course reading here."],
         },
-        "pages": [
+        "lessons": [
             {
-                "id": "page-1",
-                "title": "Page 1",
-                "vocabulary": [],
-                "exercises": [],
+                "id": "lesson-1",
+                "title": "Lesson 1",
+                "description": "",
+                "pages": [
+                    {
+                        "id": "page-1",
+                        "title": "Page 1",
+                        "vocabulary": [],
+                        "exercises": [],
+                    }
+                ],
             }
         ],
     }

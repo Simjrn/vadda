@@ -42,11 +42,11 @@ courses/
         └── vocabulary-hello.ogg
 ```
 
-`courses/es-en/course.json` is the included English-to-Spanish practice course. Its reading appears before its vocabulary pages and has synthesized Spanish narration in `audios/reading.wav`. Replace or add clips in `/editor` and set `reading.audio` to `audios/<filename>` to change the reading player.
+`courses/es-en/course.json` is the included English-to-Spanish practice course. Its reading appears on the course overview before learners choose a lesson. Each lesson contains ordered pages with vocabulary and exercises. The reading has synthesized Spanish narration in `audios/reading.wav`. Replace or add clips in `/editor` and set `reading.audio` to `audios/<filename>` to change the reading player.
 
 ## Course JSON format
 
-Course files use `schema_version: 2` and include course metadata, a reading, and ordered pages. Each page can contain vocabulary and any combination of the supported exercise types: `true_false`, `rearrange_words`, `vocabulary_choice` (with emoji/image choices), and `fill_blank`.
+Course files use `schema_version: 2` and include course metadata, a reading, ordered lessons, and ordered pages within each lesson. Each page can contain vocabulary and any combination of the supported exercise types: `true_false`, `rearrange_words`, `vocabulary_choice` (with emoji/image choices), and `fill_blank`.
 
 ```json
 {
@@ -63,43 +63,30 @@ Course files use `schema_version: 2` and include course metadata, a reading, and
     "audio": "audios/reading.mp3",
     "paragraphs": ["Hola, me llamo Ana."]
   },
-  "pages": [
+  "lessons": [
     {
       "id": "greetings",
       "title": "Greetings",
-      "vocabulary": [
+      "description": "Learn basic greetings.",
+      "pages": [
         {
-          "word": "Hola",
-          "translation": "Hello",
-          "example": "Hola, me llamo Ana.",
-          "emoji": "👋"
-        }
-      ],
-      "exercises": [
-        {
-          "type": "true_false",
-          "statement": "«Hola» means “Hello.”",
-          "answer": true
-        },
-        {
-          "type": "rearrange_words",
-          "prompt": "Make the sentence.",
-          "words": ["Ana", "llamo", "me"],
-          "answer": ["me", "llamo", "Ana"]
-        },
-        {
-          "type": "vocabulary_choice",
-          "prompt": "Which word means hello?",
-          "options": [
-            {"emoji": "👋", "text": "Hola"},
-            {"emoji": "🌙", "text": "Buenas noches"}
+          "id": "hello",
+          "title": "Hello",
+          "vocabulary": [
+            {
+              "word": "Hola",
+              "translation": "Hello",
+              "example": "Hola, me llamo Ana.",
+              "emoji": "👋"
+            }
           ],
-          "correct": 0
-        },
-        {
-          "type": "fill_blank",
-          "prompt": "______ días",
-          "answer": "Buenos"
+          "exercises": [
+            {
+              "type": "true_false",
+              "statement": "«Hola» means “Hello.”",
+              "answer": true
+            }
+          ]
         }
       ]
     }

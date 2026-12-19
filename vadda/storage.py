@@ -183,9 +183,37 @@ def validate_course_package(course: dict[str, Any]) -> None:
     flag = course.get("flag")
     if flag:
         asset_paths.append(flag)
-    pages = course.get("pages")
-    if not isinstance(pages, list) or not pages:
-        raise ValueError("Course needs at least one learning page.")
+    if "lessons" in course:
+        lessons = course["lessons"]
+        if not isinstance(lessons, list) or not lessons:
+            raise ValueError("Course needs at least one lesson.")
+        lesson_ids: set[str] = set()
+        pages = []
+        for lesson in lessons:
+            if (
+                not isinstance(lesson, dict)
+                or not isinstance(lesson.get("title"), str)
+                or not lesson["title"].strip()
+            ):
+                raise ValueError("Every lesson needs a title.")
+            if "description" in lesson and not isinstance(lesson["description"], str):
+                raise ValueError(f"Description on lesson '{lesson['title']}' must be text.")
+            lesson_id = lesson.get("id")
+            if (
+                not isinstance(lesson_id, str)
+                or not re.fullmatch(r"[a-z0-9-]+", lesson_id)
+                or lesson_id in lesson_ids
+            ):
+                raise ValueError("Every lesson needs a unique lowercase id.")
+            lesson_ids.add(lesson_id)
+            lesson_pages = lesson.get("pages")
+            if not isinstance(lesson_pages, list) or not lesson_pages:
+                raise ValueError(f"Lesson '{lesson['title']}' needs at least one page.")
+            pages.extend(lesson_pages)
+    else:
+        pages = course.get("pages")
+        if not isinstance(pages, list) or not pages:
+            raise ValueError("Course needs at least one lesson with a learning page.")
     seen_page_ids: set[str] = set()
     supported_exercises = {"true_false", "rearrange_words", "vocabulary_choice", "fill_blank"}
     for page in pages:
