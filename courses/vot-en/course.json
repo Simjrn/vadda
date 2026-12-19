@@ -198,7 +198,7 @@
         },
         {
           "id": "page-4",
-          "title": "Page 4",
+          "title": "True or false?",
           "vocabulary": [],
           "exercises": [
             {
@@ -225,6 +225,93 @@
               "type": "true_false",
               "statement": "'Tere' can be used at any time of the day",
               "answer": true
+            }
+          ]
+        },
+        {
+          "id": "page-5",
+          "title": "Page 5",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "vocabulary_choice",
+              "prompt": "What is 'how are you' in Votic?",
+              "options": [
+                {
+                  "text": "Kui meeb?"
+                },
+                {
+                  "text": "Kui meed?"
+                },
+                {
+                  "text": "Kui meen?"
+                }
+              ],
+              "correct": 0
+            },
+            {
+              "type": "vocabulary_choice",
+              "prompt": "What is 'I'm well' in Votic?",
+              "options": [
+                {
+                  "text": "Meeb üvvä"
+                },
+                {
+                  "text": "Meeb üvässi"
+                },
+                {
+                  "text": "Meeb üväsi"
+                }
+              ],
+              "correct": 1
+            },
+            {
+              "type": "vocabulary_choice",
+              "prompt": "What is 'and' in Votic?",
+              "options": [
+                {
+                  "text": "Ja"
+                },
+                {
+                  "text": "Kui"
+                },
+                {
+                  "text": "Miä"
+                }
+              ],
+              "correct": 0
+            },
+            {
+              "type": "vocabulary_choice",
+              "prompt": "What is 'thanks' in Votic?",
+              "options": [
+                {
+                  "text": "pasibad"
+                },
+                {
+                  "text": "pässibäd"
+                },
+                {
+                  "text": "passibad"
+                }
+              ],
+              "correct": 2
+            },
+            {
+              "type": "vocabulary_choice",
+              "prompt": "What is 'how' in Votic?",
+              "options": [
+                {
+                  "text": "Kui"
+                },
+                {
+                  "text": "Siä"
+                },
+                {
+                  "text": "Meeb"
+                }
+              ],
+              "correct": 0
             }
           ]
         }
