@@ -531,6 +531,10 @@
               "type": "fill_blank",
               "prompt": "Tänäve ____ üvä päivä",
               "answer": "on"
+            },
+            {
+              "type": "grammar_notes",
+              "content": "#  :red[Conjugations of the verb 'to be']\n\n| Pronoun | Verb |\n| - | - |\n| Miä | õõ:blue[n] |\n| Müü | õõ:blue[mmõ] |\n| Siä | õõ:blue[d] |\n| Tüü | õõ:blue[ttõ] |\n| Tämä | :red[on] |\n| Nämäd | :red[õlla] |"
             }
           ]
         },
@@ -568,6 +572,17 @@
               "type": "fill_blank",
               "prompt": "Tüü ____ õõ ilozad",
               "answer": "ette"
+            }
+          ]
+        },
+        {
+          "id": "page-10",
+          "title": "Verb conjugation",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "grammar_notes",
+              "content": "hh"
             }
           ]
         }
