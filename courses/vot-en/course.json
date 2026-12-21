@@ -446,50 +446,114 @@
         },
         {
           "id": "page-7",
-          "title": "To be",
-          "vocabulary": [
+          "title": "Pronouns",
+          "vocabulary": [],
+          "exercises": [
             {
-              "word": "Miä õõn",
-              "translation": "I am",
-              "example": "",
-              "emoji": ""
+              "type": "grammar_notes",
+              "content": "# :red[Pronouns]\n\n| Votic | English |\n| - | - |\n| Miä | I |\n| Müü | We |\n| Siä | You (when addressing one person |\n| Tüü | You (when addressing multiple people |\n| Tämä | He/she |\n| Nämäd | They |"
             },
             {
-              "word": "Müü õõmmõ",
-              "translation": "We are",
-              "example": "",
-              "emoji": ""
+              "type": "vocabulary_choice",
+              "prompt": "What is 'they' in Votic?",
+              "options": [
+                {
+                  "text": "Nämäd"
+                },
+                {
+                  "text": "Miä"
+                },
+                {
+                  "text": "Tämä"
+                }
+              ],
+              "correct": 0
             },
             {
-              "word": "Siä õõd",
-              "translation": "You are (when addressing one person)",
-              "example": "",
-              "emoji": ""
+              "type": "vocabulary_choice",
+              "prompt": "What is 'I' in Votic?",
+              "options": [
+                {
+                  "text": "Tüü"
+                },
+                {
+                  "text": "Miä"
+                },
+                {
+                  "text": "Siä"
+                }
+              ],
+              "correct": 1
             },
             {
-              "word": "Tüü õõttõ",
-              "translation": "You are (when addressing multiple people)",
-              "example": "",
-              "emoji": ""
+              "type": "vocabulary_choice",
+              "prompt": "What is 'she' in Votic?",
+              "options": [
+                {
+                  "text": "Tämä"
+                },
+                {
+                  "text": "Õlla"
+                },
+                {
+                  "text": "Nämäd"
+                }
+              ],
+              "correct": 0
             },
             {
-              "word": "Tämä on",
-              "translation": "He/she is",
-              "example": "",
-              "emoji": ""
+              "type": "vocabulary_choice",
+              "prompt": "What is 'we' in votic?",
+              "options": [
+                {
+                  "text": "Tüü"
+                },
+                {
+                  "text": "Müü"
+                },
+                {
+                  "text": "Siä"
+                }
+              ],
+              "correct": 1
             },
             {
-              "word": "Nämäd õlla",
-              "translation": "They are",
-              "example": "",
-              "emoji": ""
+              "type": "vocabulary_choice",
+              "prompt": "What is 'you (singular)' in Votic?",
+              "options": [
+                {
+                  "text": "Tüü"
+                },
+                {
+                  "text": "Tämä"
+                },
+                {
+                  "text": "Siä"
+                }
+              ],
+              "correct": 2
+            },
+            {
+              "type": "vocabulary_choice",
+              "prompt": "What is 'you (plural)' in Votic?",
+              "options": [
+                {
+                  "text": "Siä"
+                },
+                {
+                  "text": "Tüü"
+                },
+                {
+                  "text": "Müü"
+                }
+              ],
+              "correct": 1
             }
-          ],
-          "exercises": []
+          ]
         },
         {
           "id": "page-8",
-          "title": "Fill in the blank - to be",
+          "title": "Fill in the blank - to be (Explanation at the bottom)",
           "vocabulary": [],
           "exercises": [
             {
@@ -572,6 +636,10 @@
               "type": "fill_blank",
               "prompt": "Tüü ____ õõ ilozad",
               "answer": "ette"
+            },
+            {
+              "type": "grammar_notes",
+              "content": "# :red[Negation]\n\nTo negate a verb in Votic, use the form of 'to not':\n\n| Votic | English |\n| - | - |\n| Miä en | I don't |\n| Müü emme | we don't |\n| Siä ed | You don't (singular) |\n| Tüü ette | You don't (plural) | \n| Tämä eb | He/she doesn't |\n| Nämäd eväd | They don't |\n, combined with the stem of the verb (which for 'to be' is 'õõ')."
             }
           ]
         },
