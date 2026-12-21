@@ -433,6 +433,25 @@
           "Petteri: Nätšemiin!"
         ]
       }
+    },
+    {
+      "id": "lesson-2",
+      "title": "What's your name?",
+      "description": "Describe where you're from, state your name, and use possessive articles\n",
+      "reading": {
+        "title": "I'm Petteri!",
+        "paragraphs": [
+          "Toni: Üvvä päivää! Miä en õõ sinnua enne nähnü. Siä ed õõ täält?\nPetteri: Tere, tere! En õõ. Miä õõn Tallinass. A miä pajatõn  vaďďassi.\nToni: Oi, kui üvä! Sinu čeeli on niku virolain. Kummass tšüläss sinu suku on?\nPetteri: Minu ämme õli Jõgõperält. Minu nimi on Petteri. A čen siä õõd?\nToni: Petteri? Niku minu velli! Miä õõn Aino, ja miä õõn süntünnü tääl, Luuditsaz.\nPetteri: Terve, Toni! Onko Jõgõperä täält kaukõn?\nToni: Eb õõ, se on liči. Tulõ, müü joõmmõ čaajua ja pajatõmmõ enäpi!"
+        ]
+      },
+      "pages": [
+        {
+          "id": "page-1-2",
+          "title": "Words",
+          "vocabulary": [],
+          "exercises": []
+        }
+      ]
     }
   ]
 }
