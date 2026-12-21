@@ -78,9 +78,13 @@ def show_library() -> None:
             if lessons is None:
                 pages = saved_course.get("pages", [])
                 lesson_count = 1 if pages else 0
+                page_count = len(pages) + lesson_count
             else:
                 pages = [page for lesson in lessons for page in lesson.get("pages", [])]
                 lesson_count = len(lessons)
+                page_count = len(pages) + sum(
+                    bool(lesson.get("pages")) for lesson in lessons
+                )
             word_count = sum(len(page.get("vocabulary", [])) for page in pages)
             flag_path = course_flag(course["slug"])
             if flag_path:
@@ -94,7 +98,7 @@ def show_library() -> None:
                 <div class="course-card">
                   <div class="course-flag">{html.escape(saved_course.get('flag_emoji', '🌍')) if not flag_path else ''}</div>
                   <h3 style="margin:.4rem 0">{title}</h3>
-                  <div class="small-muted">{source_language} → {target_language} · {lesson_count} lessons · {len(pages)} pages · {word_count} words</div>
+                  <div class="small-muted">{source_language} → {target_language} · {lesson_count} lessons · {page_count} pages · {word_count} words</div>
                   <p>{description}</p>
                   <div class="small-muted">Structured course · reading, vocabulary and exercises</div>
                 </div>
@@ -150,7 +154,10 @@ def show_lesson() -> None:
                     st.markdown(f"### {lesson['title']}")
                     if lesson.get("description"):
                         st.write(lesson["description"])
-                    st.caption(f"{len(lesson.get('pages', []))} pages")
+                    page_count = len(lesson.get("pages", []))
+                    if page_count:
+                        page_count += 1
+                    st.caption(f"{page_count} pages, including text")
                     if st.button(
                         "Start lesson",
                         key=f"start-lesson-{slug}-{lesson['id']}",
@@ -649,6 +656,7 @@ def show_editor_route() -> None:
                     "paragraphs": list(course.get("reading", {}).get("paragraphs", [""])),
                 },
             )
+            st.markdown("#### Lesson text and audio")
             lesson_reading["title"] = st.text_input(
                 "Context text heading",
                 value=lesson_reading.get("title", "In context"),
@@ -666,7 +674,7 @@ def show_editor_route() -> None:
                 f"{state_key}-lesson-audio", {}
             )
             lesson_audio = st.file_uploader(
-                "Lesson text audio (optional)",
+                "Audio for this lesson's text (optional)",
                 type=["mp3", "wav", "ogg", "m4a", "aac", "flac"],
                 key=f"{editor_id}-{lesson_id}-reading-audio",
             )
