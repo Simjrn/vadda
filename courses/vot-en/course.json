@@ -16,7 +16,7 @@
   "lessons": [
     {
       "id": "lesson-1",
-      "title": "Greetings",
+      "title": "How are you?",
       "description": "Learn Votic pronunciations and greetings",
       "pages": [
         {
@@ -122,6 +122,12 @@
             {
               "word": "Kui",
               "translation": "How",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Nüd",
+              "translation": "Now",
               "example": "",
               "emoji": ""
             }
@@ -419,18 +425,102 @@
               ]
             }
           ]
+        },
+        {
+          "id": "page-7",
+          "title": "To be",
+          "vocabulary": [
+            {
+              "word": "Miä õõn",
+              "translation": "I am",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Müü õõmmõ",
+              "translation": "We are",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Siä õõd",
+              "translation": "You are (when addressing one person)",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Tüü õõttõ",
+              "translation": "You are (when addressing multiple people)",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Tämä on",
+              "translation": "He/she is",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Nämäd õlla",
+              "translation": "They are",
+              "example": "",
+              "emoji": ""
+            }
+          ],
+          "exercises": []
+        },
+        {
+          "id": "page-8",
+          "title": "Fill in the blank",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "fill_blank",
+              "prompt": "Müü ____ Maša ja Pekka",
+              "answer": "õõmmõ"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Tüü ____ Maša ja Pekka",
+              "answer": "õõttõ"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Miä ____ Pekka",
+              "answer": "õõn"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Pekka ja Maša ____ iloza",
+              "answer": "õlla"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Siä ____ väsünnü",
+              "answer": "õõd"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Nämäd ____ Pekka ja Maša",
+              "answer": "õlla"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Tämä ____ Pekka",
+              "answer": "on"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Pekka ____ on iloza",
+              "answer": "on"
+            }
+          ]
         }
       ],
       "reading": {
         "title": "Good morning!",
         "paragraphs": [
-          "Petteri: Üvvä omnikkoa!",
-          "Toni: Tere! Kui meeb?",
-          "Petteri: Üvässi, passibad. Ja siä?",
-          "Toni: Üvässi meeb, passibad",
-          "Petteri: Ah, millõ piäb nüd menne",
-          "Toni: Jaamme üvässi!",
-          "Petteri: Nätšemiin!"
+          "Maša: Tere! Kui meeb?\nPekka: Üvvä omnikkoa, Maša! Üvässi meeb, passibad. A kui siä õõd? Siä õõd väsünnü?\nMaša: Miä en õõ väsünnü, miä õõn iloza. Tänäve on üvä päivä!\nPekka: Üvä!\n[Pekka's phone buzzes]\nPekka: Oi! Millõ piäb nüd menne!\nMaša: Jäämme üvässi!\nPekka: Nämetšiin!"
         ]
       }
     },
@@ -448,7 +538,14 @@
         {
           "id": "page-1-2",
           "title": "Words",
-          "vocabulary": [],
+          "vocabulary": [
+            {
+              "word": "sinnua",
+              "translation": "you (when addressing one person, object form)",
+              "example": "",
+              "emoji": ""
+            }
+          ],
           "exercises": []
         }
       ]
