@@ -511,7 +511,7 @@
             },
             {
               "type": "fill_blank",
-              "prompt": "Pekka ____ on iloza",
+              "prompt": "Pekka ____ iloza",
               "answer": "on"
             }
           ]
@@ -531,7 +531,13 @@
       "reading": {
         "title": "I'm Petteri!",
         "paragraphs": [
-          "Toni: Üvvä päivää! Miä en õõ sinnua enne nähnü. Siä ed õõ täält?\nPetteri: Tere, tere! En õõ. Miä õõn Tallinass. A miä pajatõn  vaďďassi.\nToni: Oi, kui üvä! Sinu čeeli on niku virolain. Kummass tšüläss sinu suku on?\nPetteri: Minu ämme õli Jõgõperält. Minu nimi on Petteri. A čen siä õõd?\nToni: Petteri? Niku minu velli! Miä õõn Aino, ja miä õõn süntünnü tääl, Luuditsaz.\nPetteri: Terve, Toni! Onko Jõgõperä täält kaukõn?\nToni: Eb õõ, se on liči. Tulõ, müü joõmmõ čaajua ja pajatõmmõ enäpi!"
+          "Toni: Üvvä päivää! Miä en õõ sinnua enne nähnü. Siä ed õõ täält?",
+          "Petteri: Tere, tere! En õõ. Miä õõn Tallinass. A miä pajatõn  vaďďassi.",
+          "Toni: Oi, kui üvä! Sinu čeeli on niku virolain. Kummass tšüläss sinu suku on?",
+          "Petteri: Minu ämme õli Jõgõperält. Minu nimi on Petteri. A čen siä õõd?",
+          "Toni: Petteri? Niku minu velli! Miä õõn Aino, ja miä õõn süntünnü tääl, Luuditsaz.",
+          "Petteri: Terve, Toni! Onko Jõgõperä täält kaukõn?",
+          "Toni: Eb õõ, se on liči. Tulõ, müü joõmmõ čaajua ja pajatõmmõ enäpi!"
         ]
       },
       "pages": [
