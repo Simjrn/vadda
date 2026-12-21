@@ -130,6 +130,24 @@
               "translation": "Now",
               "example": "",
               "emoji": ""
+            },
+            {
+              "word": "tänäve",
+              "translation": "today",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "üvä",
+              "translation": "good",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "päivä",
+              "translation": "day",
+              "example": "",
+              "emoji": ""
             }
           ],
           "exercises": []
@@ -471,7 +489,7 @@
         },
         {
           "id": "page-8",
-          "title": "Fill in the blank",
+          "title": "Fill in the blank - to be",
           "vocabulary": [],
           "exercises": [
             {
@@ -511,8 +529,45 @@
             },
             {
               "type": "fill_blank",
-              "prompt": "Pekka ____ iloza",
+              "prompt": "Tänäve ____ üvä päivä",
               "answer": "on"
+            }
+          ]
+        },
+        {
+          "id": "page-9",
+          "title": "Fill in the blank - to not be",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "fill_blank",
+              "prompt": "Miä ____ õõ Pekka - miä õõn Maša!",
+              "answer": "en"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Tänäve ____ õõ üvä päivä",
+              "answer": "eb"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Müü ____ õõ väsünnü",
+              "answer": "emme"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Siä ____ õõ Maša",
+              "answer": "ed"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Nämäd ____ õõ tänäve väsünnü",
+              "answer": "eväd"
+            },
+            {
+              "type": "fill_blank",
+              "prompt": "Tüü ____ õõ ilozad",
+              "answer": "ette"
             }
           ]
         }
