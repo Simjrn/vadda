@@ -670,16 +670,35 @@
       "reading": {
         "title": "Good morning!",
         "paragraphs": [
-          "Maša: Tere! Kui meeb?\nPekka: Üvvä omnikkoa, Maša! Üvässi meeb, passibad. A kui siä õõd? Siä õõd väsünnü?\nMaša: Miä en õõ väsünnü, miä õõn iloza. Tänäve on üvä päivä!\nPekka: Üvä!\n[Pekka's phone buzzes]\nPekka: Oi! Millõ piäb nüd menne!\nMaša: Jäämme üvässi!\nPekka: Nämetšiin!"
+          "Maša: Tere! Kui meeb?\nPekka: Üvvä omnikkoa, Maša! Üvässi meeb, passibad. A kui siä õõd? Siä õõd väsünnü?\nMaša: Miä en õõ väsünnü, miä õõn iloza. Tänäve on üvä päivä!\nPekka: Üvä!\n[Pekka's phone goes off]\nPekka: Oi! Millõ piäb nüd menne!\nMaša: Jäämme üvässi!\nPekka: Nämetšiin!"
         ]
       }
     },
     {
       "id": "lesson-2",
-      "title": "What's your name?",
-      "description": "Describe where you're from, state your name, and use possessive articles\n",
+      "title": "My family",
+      "description": "Describe your family, use possessive articles",
       "reading": {
-        "title": "I'm Petteri!",
+        "title": "This is my family",
+        "paragraphs": [
+          "Jaan: Terve, Anna! Čen kase on?\nAnna: Terve, Jaan! Kase on minu pere. Kase on minu emä ja kase on minu isä\nJaan: Onko kase sinu velli?\nAnna: Kase eb õõ minu velli. Kase on minu sõzar. Tämä nimi on Maria\nJaan: A čen on kase poikõ?\nAnna: Kase on minu velli, Ivan. Ja nämäd õlla meije meije ämme ja äjje.\nJaan: Kuhõ teije pere eläb?\nAnna: Meije koto on Luuditsaz. Nämäd kõik eläväd siäl."
+        ]
+      },
+      "pages": [
+        {
+          "id": "page-1-2",
+          "title": "Page 1",
+          "vocabulary": [],
+          "exercises": []
+        }
+      ]
+    },
+    {
+      "id": "lesson-3",
+      "title": "What's your name?",
+      "description": "",
+      "reading": {
+        "title": "In context",
         "paragraphs": [
           "Toni: Üvvä päivää! Miä en õõ sinnua enne nähnü. Siä ed õõ täält?",
           "Petteri: Tere, tere! En õõ. Miä õõn Tallinass. A miä pajatõn  vaďďassi.",
@@ -692,16 +711,9 @@
       },
       "pages": [
         {
-          "id": "page-1-2",
-          "title": "Words",
-          "vocabulary": [
-            {
-              "word": "sinnua",
-              "translation": "you (when addressing one person, object form)",
-              "example": "",
-              "emoji": ""
-            }
-          ],
+          "id": "page-1-3",
+          "title": "Page 1",
+          "vocabulary": [],
           "exercises": []
         }
       ]
