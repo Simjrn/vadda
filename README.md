@@ -48,7 +48,7 @@ courses/
         └── vocabulary-hello.ogg
 ```
 
-`courses/es-en/course.json` is the included English-to-Spanish practice course. Each lesson has its own short contextual reading before its pages, showing the language in a situation. Lesson readings can use their own paragraphs and audio; if lesson audio is omitted, the course reading audio is used. Each lesson contains ordered pages with vocabulary and exercises. Replace or add clips in `/editor` and set `reading.audio` to `audios/<filename>` to change the course reading player.
+`courses/es-en/course.json` is the included English-to-Spanish practice course. Each lesson has its own short contextual reading before its pages, showing the language in a situation. In the learner app, this text is the first numbered lesson tab, followed by the page tabs. Lesson readings can use their own paragraphs and audio; if lesson audio is omitted, the course reading audio is used. Each lesson contains ordered pages with vocabulary and exercises. Add lesson recordings in `/editor` alongside the lesson text.
 
 ## Course JSON format
 

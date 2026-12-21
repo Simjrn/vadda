@@ -168,26 +168,29 @@ def show_lesson() -> None:
     if selected_lesson.get("description"):
         st.caption(selected_lesson["description"])
     reading = selected_lesson.get("reading", course.get("reading", {}))
-    st.subheader(reading.get("title", "Listen and read"))
-    reading_audio = reading.get("audio") or course.get("reading", {}).get("audio")
-    if reading_audio:
-        audio_path = storage.course_directory(slug) / reading_audio
-        course_dir = storage.course_directory(slug).resolve()
-        audio_path = audio_path.resolve()
-        if audio_path.is_relative_to(course_dir) and audio_path.is_file():
-            play_audio(audio_path)
-    else:
-        st.caption("Reading audio will appear here when the course clip is added.")
-    for paragraph in reading.get("paragraphs", []):
-        st.write(paragraph)
-
     pages = selected_lesson.get("pages", [])
     if not pages:
         st.info("This lesson has no pages yet.")
         return
-    page_titles = [page["title"] for page in pages]
-    page_tabs = st.tabs(page_titles, key=f"course-pages-{slug}-{selected_lesson['id']}")
-    for page_index, (page, page_tab) in enumerate(zip(pages, page_tabs)):
+    tab_titles = ["1. Text"] + [
+        f"{page_index + 2}. {page['title']}" for page_index, page in enumerate(pages)
+    ]
+    page_tabs = st.tabs(tab_titles, key=f"course-pages-{slug}-{selected_lesson['id']}")
+    with page_tabs[0]:
+        st.subheader(reading.get("title", "Listen and read"))
+        reading_audio = reading.get("audio") or course.get("reading", {}).get("audio")
+        if reading_audio:
+            audio_path = storage.course_directory(slug) / reading_audio
+            course_dir = storage.course_directory(slug).resolve()
+            audio_path = audio_path.resolve()
+            if audio_path.is_relative_to(course_dir) and audio_path.is_file():
+                play_audio(audio_path)
+        else:
+            st.caption("Lesson audio will appear here when a recording is added.")
+        for paragraph in reading.get("paragraphs", []):
+            st.write(paragraph)
+
+    for page_index, (page, page_tab) in enumerate(zip(pages, page_tabs[1:])):
         with page_tab:
             st.progress((page_index + 1) / len(pages), text=f"Page {page_index + 1} of {len(pages)}")
             st.header(page["title"])
@@ -222,8 +225,6 @@ def render_exercise(
 ) -> None:
     key = f"{slug}-{lesson_id}-{page_index}-{exercise_index}"
     kind = exercise["type"]
-    st.divider()
-    st.markdown(f"**Exercise {exercise_index + 1}**")
     audio = exercise.get("audio")
     if isinstance(audio, str):
         audio_path = (storage.course_directory(slug) / audio).resolve()
@@ -601,27 +602,6 @@ def show_editor_route() -> None:
                     value=course.get("description", ""),
                     key=f"{editor_id}-description",
                 )
-            with st.expander("Optional course introduction and audio"):
-                reading = course.setdefault("reading", {"title": "Listen and read", "paragraphs": [""]})
-                reading["title"] = st.text_input(
-                    "Introduction heading",
-                    value=reading.get("title", "Listen and read"),
-                    key=f"{editor_id}-reading-title",
-                )
-                paragraphs = st.text_area(
-                    "Introduction text (separate paragraphs with a blank line)",
-                    value="\n\n".join(reading.get("paragraphs", [])),
-                    key=f"{editor_id}-reading-paragraphs",
-                )
-                reading["paragraphs"] = [text.strip() for text in paragraphs.split("\n\n") if text.strip()]
-                audio_files = st.file_uploader(
-                    "Optional narration audio",
-                    type=["mp3", "wav", "ogg", "m4a", "aac", "flac"],
-                    accept_multiple_files=True,
-                    key=f"{editor_id}-course-audio",
-                )
-                if audio_files:
-                    reading["audio"] = f"audios/{audio_files[0].name}"
                 flag_file = st.file_uploader(
                     "Optional course flag image",
                     type=["png", "jpg", "jpeg", "webp"],
@@ -682,6 +662,21 @@ def show_editor_route() -> None:
             lesson_reading["paragraphs"] = [
                 text.strip() for text in lesson_text.split("\n\n") if text.strip()
             ]
+            lesson_audio_uploads = st.session_state.setdefault(
+                f"{state_key}-lesson-audio", {}
+            )
+            lesson_audio = st.file_uploader(
+                "Lesson text audio (optional)",
+                type=["mp3", "wav", "ogg", "m4a", "aac", "flac"],
+                key=f"{editor_id}-{lesson_id}-reading-audio",
+            )
+            if lesson_audio is not None:
+                audio_name = f"{lesson_id}-{Path(lesson_audio.name).name}"
+                lesson_reading["audio"] = f"audios/{audio_name}"
+                lesson_audio_uploads[lesson_reading["audio"]] = (
+                    audio_name,
+                    lesson_audio.getvalue(),
+                )
 
             pages = selected_lesson["pages"]
             page_by_id = {page["id"]: page for page in pages}
@@ -791,7 +786,7 @@ def show_editor_route() -> None:
                 try:
                     flag_upload = (flag_file.name, flag_file.getvalue()) if flag_file else None
                     uploads = [
-                        *((file.name, file.getvalue()) for file in audio_files or []),
+                        *lesson_audio_uploads.values(),
                         *question_audio_uploads.values(),
                     ]
                     saved_directory = storage.save_course_package(
