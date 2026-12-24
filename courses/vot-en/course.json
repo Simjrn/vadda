@@ -261,7 +261,7 @@
           "exercises": [
             {
               "type": "true_false",
-              "statement": "Do you use 'Üvvä omnikkoa' in the morning?",
+              "statement": " 'Üvvä omnikkoa' is used in the morning",
               "answer": true
             },
             {
@@ -565,13 +565,14 @@
         },
         {
           "id": "page-8",
-          "title": "Fill in the blank - to be (Explanation at the bottom)",
+          "title": "Fill in the blank ",
           "vocabulary": [],
           "exercises": [
             {
-              "type": "fill_blank",
+              "type": "grammar_notes",
               "prompt": "Müü ____ Maša ja Pekka",
-              "answer": "õõmmõ"
+              "answer": "õõmmõ",
+              "content": "#  :red[Conjugations of the verb 'to be']\n\n| Pronoun | Verb |\n| - | - |\n| Miä | õõ:blue[n] |\n| Müü | õõ:blue[mmõ] |\n| Siä | õõ:blue[d] |\n| Tüü | õõ:blue[ttõ] |\n| Tämä | :red[on] |\n| Nämäd | :red[õlla] |"
             },
             {
               "type": "fill_blank",
@@ -609,8 +610,10 @@
               "answer": "on"
             },
             {
-              "type": "grammar_notes",
-              "content": "#  :red[Conjugations of the verb 'to be']\n\n| Pronoun | Verb |\n| - | - |\n| Miä | õõ:blue[n] |\n| Müü | õõ:blue[mmõ] |\n| Siä | õõ:blue[d] |\n| Tüü | õõ:blue[ttõ] |\n| Tämä | :red[on] |\n| Nämäd | :red[õlla] |"
+              "type": "fill_blank",
+              "content": "#  :red[Conjugations of the verb 'to be']\n\n| Pronoun | Verb |\n| - | - |\n| Miä | õõ:blue[n] |\n| Müü | õõ:blue[mmõ] |\n| Siä | õõ:blue[d] |\n| Tüü | õõ:blue[ttõ] |\n| Tämä | :red[on] |\n| Nämäd | :red[õlla] |",
+              "prompt": "Müü ____ Maša ja Pekka",
+              "answer": "õõmmõ"
             }
           ]
         },
@@ -620,9 +623,10 @@
           "vocabulary": [],
           "exercises": [
             {
-              "type": "fill_blank",
+              "type": "grammar_notes",
               "prompt": "Miä ____ õõ Pekka - miä õõn Maša!",
-              "answer": "en"
+              "answer": "en",
+              "content": "# :red[Negation]\n\nTo negate a verb in Votic, use the form of 'to not':\n\n| Votic | English |\n| - | - |\n| Miä en | I don't |\n| Müü emme | we don't |\n| Siä ed | You don't (singular) |\n| Tüü ette | You don't (plural) | \n| Tämä eb | He/she doesn't |\n| Nämäd eväd | They don't |\n\n, combined with the stem of the verb (which for 'to be' is 'õõ').\n\n- Miä õõn Pekka -> Miä en õõ Pekka\n- Nämäd õlla ilozad -> Nämäd eväd õlla ilozad"
             },
             {
               "type": "fill_blank",
@@ -650,8 +654,10 @@
               "answer": "ette"
             },
             {
-              "type": "grammar_notes",
-              "content": "# :red[Negation]\n\nTo negate a verb in Votic, use the form of 'to not':\n\n| Votic | English |\n| - | - |\n| Miä en | I don't |\n| Müü emme | we don't |\n| Siä ed | You don't (singular) |\n| Tüü ette | You don't (plural) | \n| Tämä eb | He/she doesn't |\n| Nämäd eväd | They don't |\n, combined with the stem of the verb (which for 'to be' is 'õõ')."
+              "type": "fill_blank",
+              "content": "# :red[Negation]\n\nTo negate a verb in Votic, use the form of 'to not':\n\n| Votic | English |\n| - | - |\n| Miä en | I don't |\n| Müü emme | we don't |\n| Siä ed | You don't (singular) |\n| Tüü ette | You don't (plural) | \n| Tämä eb | He/she doesn't |\n| Nämäd eväd | They don't |\n\n, combined with the stem of the verb (which for 'to be' is 'õõ').\n\n- Miä õõn Pekka -> Miä en õõ Pekka\n- Nämäd õlla ilozad -> Nämäd eväd õlla ilozad",
+              "prompt": "Miä ____ õõ Maša",
+              "answer": "en"
             }
           ]
         },
