@@ -21,7 +21,7 @@
       "pages": [
         {
           "id": "page-1",
-          "title": "Greetings and basic phrases",
+          "title": "Vocabulary",
           "vocabulary": [
             {
               "word": "Üvvä omnikkoa",
@@ -405,8 +405,8 @@
                 "ja"
               ],
               "answer": [
-                "meeb",
                 "üvässi",
+                "meeb",
                 "passibad",
                 "ja",
                 "siä"
@@ -765,14 +765,111 @@
       "reading": {
         "title": "This is my family",
         "paragraphs": [
-          "Jaan: Terve, Anna! Čen kase on?\nAnna: Terve, Jaan! Kase on minu pere. Kase on minu emä ja kase on minu isä\nJaan: Onko kase sinu velli?\nAnna: Kase eb õõ minu velli. Kase on minu sõzar. Tämä nimi on Maria\nJaan: A čen on kase poikõ?\nAnna: Kase on minu velli, Ivan. Ja nämäd õlla meije meije ämme ja äjje.\nJaan: Kuhõ teije pere eläb?\nAnna: Meije koto on Luuditsaz. Nämäd kõik eläväd siäl."
+          "Jaan: Terve, Anna! Čen kase on?\nAnna: Terve, Jaan! Kase on minu pere. Kase on minu emä ja kase on minu isä\nJaan: Onko kase sinu velli?\nAnna: Kase eb õõ minu velli. Kase on minu sõzar. Tämä nimi on Maria\nJaan: A čen on kase poikõ?\nAnna: Kase on minu velli, Ivan. Ja nämäd õlla meije ämme ja äjje.\nJaan: Kuza teije pere eläb?\nAnna: Meije koto on Luuditsaz. Nämäd kõik eläväd siäl."
         ]
       },
       "pages": [
         {
           "id": "page-1-2",
-          "title": "Page 1",
-          "vocabulary": [],
+          "title": "Vocabulary",
+          "vocabulary": [
+            {
+              "word": "Terve",
+              "translation": "Hi - same as 'tere'",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Kase",
+              "translation": "This",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Pere",
+              "translation": "Family",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Emä",
+              "translation": "Mother",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Isä",
+              "translation": "Father",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Velli",
+              "translation": "Brother",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Sõzar",
+              "translation": "Sister",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Nimi",
+              "translation": "Name",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Čen",
+              "translation": "Who",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": " Ämme",
+              "translation": "Grandmother",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Äjje",
+              "translation": "Grandfather",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Kuza?",
+              "translation": "(At/in) where?",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Siäl",
+              "translation": "(At/in) there",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Koto",
+              "translation": "House",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Poikõ",
+              "translation": "Boy",
+              "example": "",
+              "emoji": ""
+            },
+            {
+              "word": "Tüttö",
+              "translation": "Girl",
+              "example": "",
+              "emoji": ""
+            }
+          ],
           "exercises": []
         }
       ]
