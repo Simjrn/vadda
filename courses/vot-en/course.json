@@ -871,6 +871,17 @@
             }
           ],
           "exercises": []
+        },
+        {
+          "id": "page-2-2",
+          "title": "The family tree",
+          "vocabulary": [],
+          "exercises": [
+            {
+              "type": "grammar_notes",
+              "content": "        Igor _________ Sofja            Mati ____________ Uljana\n                 |                                |\n                 |                                | \n                 |                                |           \n                Maša __________________________ Petteri\n                                  |\n                                  |  \n                                  |  \n    Ivan _____________________ Anna (you) ________________________ Maria"
+            }
+          ]
         }
       ]
     },
