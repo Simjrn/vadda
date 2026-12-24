@@ -463,7 +463,7 @@
           "exercises": [
             {
               "type": "grammar_notes",
-              "content": "# :red[Pronouns]\n\n| Votic | English |\n| - | - |\n| Miä | I |\n| Müü | We |\n| Siä | You (when addressing one person |\n| Tüü | You (when addressing multiple people |\n| Tämä | He/she |\n| Nämäd | They |"
+              "content": "# :red[Pronouns]\n\n| Votic | English |\n| - | - |\n| Miä | I |\n| Müü | We |\n| Siä | You (when addressing one person |\n| Tüü | You (when addressing multiple people |\n| Tämä | He/she |\n| Nämäd | They |\n---"
             },
             {
               "type": "vocabulary_choice",
@@ -572,7 +572,7 @@
               "type": "grammar_notes",
               "prompt": "Müü ____ Maša ja Pekka",
               "answer": "õõmmõ",
-              "content": "#  :red[Conjugations of the verb 'to be']\n\n| Pronoun | Verb |\n| - | - |\n| Miä | õõ:blue[n] |\n| Müü | õõ:blue[mmõ] |\n| Siä | õõ:blue[d] |\n| Tüü | õõ:blue[ttõ] |\n| Tämä | :red[on] |\n| Nämäd | :red[õlla] |"
+              "content": "#  :red[Conjugations of the verb 'to be']\n\n| Pronoun | Verb |\n| - | - |\n| Miä | õõ:blue[n] |\n| Müü | õõ:blue[mmõ] |\n| Siä | õõ:blue[d] |\n| Tüü | õõ:blue[ttõ] |\n| Tämä | :red[on] |\n| Nämäd | :red[õlla] |\n---"
             },
             {
               "type": "fill_blank",
@@ -626,7 +626,7 @@
               "type": "grammar_notes",
               "prompt": "Miä ____ õõ Pekka - miä õõn Maša!",
               "answer": "en",
-              "content": "# :red[Negation]\n\nTo negate a verb in Votic, use the form of 'to not':\n\n| Votic | English |\n| - | - |\n| Miä | e:blue[n ]|\n| Müü | e:blue[mme] |\n| Siä | e:blue[d] |\n| Tüü | e:blue[tte] | \n| Tämä | e:blue[b] |\n| Nämäd | e:blue[väd] |\n\n, combined with the stem of the verb (which for 'to be' is 'õõ').\n\n- Miä õõ:blue[n] Pekka -> Miä e:blue[n] õõ Pekka\n- Nämäd :red[õlla] ilozad -> Nämäd e:blue[väd] õlla ilozad"
+              "content": "# :red[Negation]\n\nTo negate a verb in Votic, use the form of 'to not':\n\n| Votic | English |\n| - | - |\n| Miä | e:blue[n ]|\n| Müü | e:blue[mme] |\n| Siä | e:blue[d] |\n| Tüü | e:blue[tte] | \n| Tämä | e:blue[b] |\n| Nämäd | e:blue[väd] |\n\n, combined with the stem of the verb (which for 'to be' is 'õõ').\n\n- Miä õõ:blue[n] Pekka -> Miä e:blue[n] õõ Pekka\n- Nämäd :red[õlla] ilozad -> Nämäd e:blue[väd] õlla ilozad\n---"
             },
             {
               "type": "fill_blank",
@@ -676,7 +676,14 @@
       "reading": {
         "title": "Good morning!",
         "paragraphs": [
-          "Maša: Tere! Kui meeb?\nPekka: Üvvä omnikkoa, Maša! Üvässi meeb, passibad. A kui siä õõd? Siä õõd väsünnü?\nMaša: Miä en õõ väsünnü, miä õõn iloza. Tänäve on üvä päivä!\nPekka: Üvä!\n[Pekka's phone goes off]\nPekka: Oi! Millõ piäb nüd menne!\nMaša: Jäämme üvässi!\nPekka: Nämetšiin!"
+          "Maša: Tere! Kui meeb?",
+          "Pekka: Üvvä omnikkoa, Maša! Üvässi meeb, passibad. A kui siä õõd? Siä õõd väsünnü?",
+          "Maša: Miä en õõ väsünnü, miä õõn iloza. Tänäve on üvä päivä!",
+          "Pekka: Üvä!",
+          "[Pekka's phone goes off]",
+          "Pekka: Oi! Millõ piäb nüd menne!",
+          "Maša: Jäämme üvässi!",
+          "Pekka: Nämetšiin!"
         ]
       }
     },
